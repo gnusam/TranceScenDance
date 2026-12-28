@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="data:,">
+<title>Soirée</title>
+<style>
+:root{--bg:#141414;--panel:#1f1f1f;--line:#333;--text:#eee;--dim:#999;--acc:#F5A623;--ok:#2f9e62;--bad:#c8463c;--a:#4a8ad8;--b:#1fa87c}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;background:var(--bg);color:var(--text);font:17px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+button{display:block;width:100%;background:#2a2a2a;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:4px 12px;font:inherit;font-size:21px;font-weight:600;line-height:1.2;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:disabled{opacity:.35}
+button.on{background:var(--acc);border-color:var(--acc);color:#141414}
+button.confirme{border:3px solid #fff}
+header{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+header b{flex:1;font-size:19px}
+header a{color:var(--dim);min-height:56px;display:flex;align-items:center;padding:0 8px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.acc{color:var(--acc)}.rouge{color:#ff6b5e}
+#bandeau{flex:none;background:#3a1f1d;border-bottom:2px solid var(--bad);padding:8px 12px 0}
+#bandeau p:first-child{margin:0 0 8px;font-weight:700;color:#ffb4ac;font-size:19px}
+#reprise-bandeau{height:60px}
+#bandeau .note{height:auto;min-height:8px;max-height:60px}
+#bandeau-erreur{margin:0 0 8px;max-height:60px;overflow:auto;font-weight:600;overflow-wrap:anywhere}
+#bandeau-erreur:empty{display:none}
+
+/* Les boutons gardent leur hauteur et leur place : ce qui change de taille est au-dessus d'eux. */
+.pied{flex:none;padding:8px 12px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.note{height:30px;margin:0;overflow:auto;font-size:13px;line-height:15px;text-align:center;color:var(--dim);display:flex;flex-direction:column;justify-content:safe center}
+.note.rouge{color:#ff6b5e}
+#demarre{height:88px;font-size:19px}
+#reprise{height:60px;font-size:17px}
+#retenir{height:88px;font-size:28px}
+#maintenant{height:68px}
+#lache{height:60px}
+#lache.confirme{font-size:17px}   /* la phrase de confirmation tient dans le bouton */
+#lache+.note{height:48px;white-space:pre-line}   /* place pour la phrase sur la pause, réservée pour que rien ne bouge */
+#coupe{height:58px;width:62%;margin:4px auto 0;background:#3a1f1d;border-color:var(--bad);color:#ff8a80;font-size:18px}
+#coupe.confirme{width:100%;background:var(--bad);border-color:#fff;color:#fff}
+
+#verrou{flex:none;padding:0 12px;border-bottom:1px solid var(--line);text-align:center}
+#verrou p:first-child{margin:8px 0 6px;font-weight:600}
+#ouvre{height:56px;background:none;color:var(--dim);font-size:16px;font-weight:400}
+#ouvre.confirme{color:var(--text)}
+
+#avertissements{flex:none;max-height:30vh;overflow:auto;padding:0 12px}
+#avertissements p{margin:8px 0;font-weight:600}
+#avertissements ul{margin:0 0 8px;padding-left:20px;font-size:14px;color:var(--dim)}
+.morceau{display:flex;gap:10px;align-items:center;min-height:60px;text-align:left;border:0;border-bottom:1px solid #2a2a2a;border-radius:0;background:var(--bg);font-weight:400;font-size:17px}
+.morceau span{min-width:0;overflow-wrap:anywhere}
+.morceau .num{flex:none;width:28px;text-align:right;color:var(--dim)}
+.morceau i{display:block;font-style:normal;font-size:13px;color:var(--dim)}
+.morceau.on{position:sticky;top:0;bottom:0;z-index:1;background:var(--acc)}
+.morceau.on .num,.morceau.on i{color:#141414}
+
+.titres{padding:0 12px}
+.label{margin-top:12px;padding-left:8px;border-left:4px solid var(--a);color:var(--dim);font-size:14px}
+.label.b{border-color:var(--b)}
+.titre{font-weight:700;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#courant{font-size:30px}
+#suivant{font-size:25px}
+.artiste{color:var(--dim)}
+#suivi{flex:none;max-height:45%;overflow:auto;padding:6px 12px 8px;text-align:center}
+#compte{font-size:31px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+#etats p{margin:6px 0 0;font-weight:600;overflow-wrap:anywhere}
+.perime .titres,.perime #suivi{opacity:.45}
+/* Bandeau ouvert, la place manque aussi sur un grand écran : les titres se tassent, pas les boutons. */
+#bandeau:not([hidden])~#marche .label{margin-top:4px}
+#bandeau:not([hidden])~#marche #courant{font-size:23px}
+#bandeau:not([hidden])~#marche #suivant{font-size:20px}
+/* Barres du navigateur comprises, un téléphone laisse souvent moins de 780 px : on tasse pour garder titres et compte à rebours. */
+@media (max-height:780px){
+  .pied{padding:6px 12px}
+  .note{height:18px;font-size:12px;line-height:14px}
+  #demarre,#retenir{height:72px}
+  #maintenant{height:60px}
+  #reprise,#lache,#coupe,#reprise-bandeau{height:56px}
+  #lache+.note{height:42px}
+  #verrou p:first-child{margin:4px 0;font-size:15px}
+  .label{margin-top:4px;font-size:13px}
+  #courant{font-size:23px}
+  #suivant{font-size:20px}
+  .artiste{font-size:14px}
+  #suivi{max-height:58%;padding:4px 12px}
+  #compte{font-size:24px}
+  #etats{font-size:14px}
+  #etats p{margin-top:2px}
+  #bandeau{padding-top:4px}
+  #bandeau p:first-child{font-size:16px;margin-bottom:4px}
+  #bandeau-erreur{margin-bottom:4px;font-size:14px}
+}
+@media (max-height:600px){body{height:600px;overflow:visible}}   /* écran couché : on défile, rien n'est rogné */
+</style>
+</head>
+<body>
+<header><b id="entete">Soirée</b><a href="/">Réglage</a></header>
+<div id="bandeau" hidden>
+  <p id="bandeau-texte"></p>
+  <button id="reprise-bandeau">Reprendre le set</button><p class="note"></p>
+  <p id="bandeau-erreur" class="rouge"></p>
+</div>
+
+<main id="arret" hidden>
+  <div id="verrou" hidden>
+    <p>Écoutes de réglage bloquées</p>
+    <button id="ouvre">Rouvrir les écoutes de réglage</button><p class="note"></p>
+  </div>
+  <div id="avertissements"></div>
+  <div id="morceaux" class="scroll"></div>
+  <div class="pied">
+    <button id="demarre" class="on"></button><p class="note"></p>
+    <button id="reprise">Reprendre le set sur le morceau qui joue</button><p class="note"></p>
+  </div>
+</main>
+
+<main id="marche" hidden>
+  <div class="scroll titres">
+    <div class="label">En cours</div><div id="courant" class="titre"></div><div id="courant-artiste" class="artiste"></div>
+    <div class="label b">Ensuite</div><div id="suivant" class="titre"></div><div id="suivant-artiste" class="artiste"></div>
+  </div>
+  <div id="suivi"><div id="compte"></div><div id="etats"></div></div>
+  <div class="pied">
+    <button id="retenir">Retenir</button><p class="note"></p>
+    <button id="maintenant">Enchaîner maintenant</button><p class="note"></p>
+    <button id="lache">Lâcher la main</button><p class="note"></p>
+    <button id="coupe">Tout couper</button><p class="note"></p>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const DELAI = 600, ECHEANCE = 4000;          // entre deux touchers qui comptent ; vie d'une confirmation
+// Ce que dit un bouton à chaque toucher qui le rapproche de l'action ; sans entrée ici, un seul toucher suffit.
+const CONFIRMATIONS = {
+  demarre: ["Toucher encore pour démarrer le set"],
+  maintenant: ["Toucher encore pour enchaîner"],
+  lache: ["Toucher encore pour lâcher la main"],
+  coupe: ["Coupe le son. Toucher encore", "Vraiment couper le son ?"],
+  reprise: ["Toucher encore pour reprendre le set"],     // « reprise-bandeau », plan perdu, reste à un toucher
+  ouvre: ["Toucher encore pour rouvrir les écoutes"],
+};
+const AIDES = {
+  lache: "La musique continue, tu mixes à la platine\nPour mettre la musique en pause, lâche d'abord la main : sinon le set relance la lecture au bout de 2 secondes.",
+  coupe: "Coupe le son",
+  reprise: "Le set reprend la main sur les platines",
+  ouvre: "Une écoute de réglage coupe la musique en cours",
+};
+
+let D = null, recu = 0;                      // dernier état du serveur, et quand
+let depart = 1, liste = "";                  // morceau de départ choisi ; liste affichée
+let echecs = 0, panne = "", tour = 0, enSondage = false, prochain = 0;
+let confirme = null, echeance = 0;           // {id, pas} du bouton en cours de confirmation
+let vue = "", vueDepuis = 0, sansBattement = 0;   // depuis quand un set actif n'a encore aucun battement
+const touches = {}, notes = {}, enVol = new Set(), envois = {};
+
+async function api(url, corps) {
+  let r;
+  try {
+    r = await fetch(url, corps === undefined ? {signal: AbortSignal.timeout(4000)}
+      : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corps), signal: AbortSignal.timeout(20000)});
+  } catch (e) { throw new Error("pas de réponse du serveur"); }
+  const j = await r.json().catch(() => ({erreur: `réponse illisible (${r.status})`}));
+  if (!r.ok) throw new Error(j.erreur || r.statusText);
+  return j;
+}
+
+function adopter(etat) {
+  D = etat;
+  recu = Date.now();
+  if (!D.actif || D.age !== null) sansBattement = 0;
+  else if (!sansBattement) sansBattement = recu;
+}
+
+// Chaque seconde. Une réponse croisée par un POST est périmée : on la jette.
+async function sonder() {
+  if (enSondage) return;
+  enSondage = true;
+  clearTimeout(prochain);
+  const t = tour;
+  try {
+    const etat = await api("/api/soiree");
+    echecs = 0;
+    if (t === tour) adopter(etat);
+  } catch (e) { echecs++; panne = e.message; }
+  enSondage = false;
+  dessiner();
+  prochain = setTimeout(sonder, 1000);
+}
+
+async function envoyer(id, corps) {
+  tour++;
+  enVol.add(id);
+  delete notes[id];
+  dessiner();
+  try {
+    adopter(await api("/api/soiree", corps));
+    // Mixxx ne confirme qu'au battement suivant : le bouton le dit, le temps que l'état le montre.
+    const fait = {retiens: () => D.retenu, reprends: () => !D.retenu && !chargementRate(),maintenant: () => D.phase !== "attente"}[corps.action];
+    if (fait) envois[id] = {fait, fin: Date.now() + 6000};
+  } catch (e) {
+    notes[id] = {texte: e.message, fin: Date.now() + 15000};
+  }
+  tour++;
+  enVol.delete(id);
+  dessiner();
+}
+
+const muet = () => D.actif && !D.perdu && (D.age === null ? Date.now() - sansBattement > 10000 : D.age > 10);
+const chargementRate = () => !!D.erreur && !D.pret && !D.erreur.startsWith("REFUS");     // « Relâcher » le relance ; l'entrant prêt, rien à relancer
+// Secondes avant le départ ou restantes, qui continuent de descendre entre deux réponses.
+const reste = () => (D.dans === null ? null : Math.max(0, Math.ceil(D.dans - (Date.now() - recu) / 1000)));
+const deux = (n) => String(n).padStart(2, "0");
+
+function compte() {
+  const s = reste();
+  if (D.phase === "chargement") return "Chargement du premier morceau";
+  if (D.phase === "fin") return "Dernier morceau";
+  if (D.phase === "transition") return s === null ? "Transition en cours" : `Transition en cours, encore\u00a0${Math.floor(s / 60)}:${deux(s % 60)}`;
+  if (D.phase !== "attente") return "Démarrage du set";
+  if (D.boucle) return D.retenu ? "Transition retenue" : "Transition imminente";
+  if (s === null) return "En attente";
+  return `Transition dans ${s < 60 ? `${s}\u00a0s` : `${Math.floor(s / 60)}\u00a0min\u00a0${deux(s % 60)}`}`;
+}
+
+function etats() {
+  const l = [];
+  if (D.erreur) l.push(["rouge", D.erreur]);
+  if (chargementRate()) l.push(["rouge", "Relâcher relance le chargement"]);
+  if (D.boucle) l.push(["acc", D.retenu ? "En boucle : la transition partira dès que tu relâches"
+    : D.pret ? "Relâché : la transition part au début de la boucle" : "En boucle : la transition partira dès que l'entrant est chargé"]);
+  else if (D.retenu) l.push(["acc", "Retenu : le sortant bouclera au point de transition"]);
+  if (D.phase === "attente" && !D.pret && reste() !== null && reste() < 30) l.push(["acc", "L'entrant n'est pas encore chargé"]);
+  return l.map(([c, t]) => `<p class="${c}">${esc(t)}</p>`).join("");
+}
+
+// Libellé, disponibilité et note d'un bouton. La confirmation tombe si le bouton n'est plus disponible.
+function bouton(id, texte, action, gris) {
+  const b = $(id), attente = envois[id];
+  if (attente && (attente.fait() || Date.now() > attente.fin)) delete envois[id];
+  // Retenir / Relâcher change de sens sans qu'on le touche : un court répit avant d'obéir au nouveau.
+  if (id === "retenir" && b.dataset.action && b.dataset.action !== action) touches[id] = Date.now();
+  b.dataset.action = action;
+  b.disabled = gris || enVol.has(id) || !!envois[id];
+  if (confirme?.id === id && b.disabled) confirme = null;
+  const pas = confirme?.id === id ? confirme.pas : 0;
+  const libelle = envois[id] ? "Envoyé à Mixxx" : pas ? CONFIRMATIONS[id][pas - 1] : texte;
+  if (b.textContent !== libelle) b.textContent = libelle;
+  b.classList.toggle("confirme", !!pas);
+  const note = b.nextElementSibling, erreur = notes[id] && Date.now() < notes[id].fin ? notes[id].texte : "";
+  const dit = erreur || (pas ? AIDES[id] || "" : "");
+  if (note.textContent !== dit) note.textContent = dit;
+  note.classList.toggle("rouge", !!erreur);
+}
+
+function avertissements() {
+  const n = D.non_valides.length, e = D.erreurs.length;
+  return (D.erreur ? `<p class="rouge">${esc(D.erreur)}</p>` : "")
+    + (e ? `<p class="rouge">${e > 1 ? `${e} transitions ne tiennent pas` : "1 transition ne tient pas"}</p><ul>${D.erreurs.map((x) => `<li>n° ${x.i} : ${esc(x.texte)}</li>`).join("")}</ul>` : "")
+    + (n ? `<p class="acc">${n > 1 ? `${n} transitions non validées` : "1 transition non validée"}</p>` : "");
+}
+
+function arret() {
+  const frais = JSON.stringify(D.morceaux);
+  if (frais !== liste) {                      // reconstruite seulement si le set a changé : le défilement reste
+    liste = frais;
+    $("morceaux").innerHTML = D.morceaux.map((m) => `<button class="morceau" data-n="${m.n}"><span class="num">${m.n}</span><span>${esc(m.titre)}<i>${esc(m.artiste)}</i></span></button>`).join("");
+  }
+  if (!D.morceaux.some((m) => m.n === depart)) depart = D.morceaux[0]?.n ?? 1;
+  for (const b of $("morceaux").children) b.classList.toggle("on", Number(b.dataset.n) === depart);
+  const a = avertissements();
+  if ($("avertissements").innerHTML !== a) $("avertissements").innerHTML = a;
+  const choisi = D.morceaux.find((m) => m.n === depart);
+  const bloque = D.erreurs.some((x) => x.i >= depart);        // le serveur exige tout ce qui suit le départ
+  const dernier = depart >= D.morceaux.length;                // aucune transition n'en part : le serveur refuse
+  bouton("demarre", dernier ? "Dernier morceau : rien à enchaîner" : `Démarrer le set à partir de ${choisi.titre}`, `demarre ${depart}`, dernier || bloque);
+  bouton("reprise", "Reprendre le set sur le morceau qui joue", "reprise", false);   // le serveur sait repartir d'un plan déjà envoyé : c'est lui qui refuse
+  $("verrou").hidden = !D.verrou;             // champ absent : rien
+  if (D.verrou) bouton("ouvre", "Rouvrir les écoutes de réglage", "ouvre", false);
+}
+
+function marche() {
+  for (const [id, m] of [["courant", D.courant], ["suivant", D.suivant]]) {
+    $(id).textContent = m ? m.titre : D.phase === "fin" ? "Rien, fin du set" : "...";   // reprise : avant le premier battement
+    $(id + "-artiste").textContent = m ? m.artiste + (id === "suivant" && D.preset ? ` · ${D.preset}` : "") : "";
+  }
+  const coupe = D.perdu || muet();
+  $("compte").textContent = coupe ? "" : compte();
+  const e = coupe ? "" : etats();
+  if ($("etats").innerHTML !== e) $("etats").innerHTML = e;
+  const retenu = D.retenu || chargementRate();
+  bouton("retenir", retenu ? "Relâcher" : "Retenir", retenu ? "reprends" : "retiens", D.perdu || (D.phase === "fin" && !retenu));
+  $("retenir").classList.toggle("on", retenu && !envois.retenir);
+  bouton("maintenant", "Enchaîner maintenant", "maintenant", coupe || D.phase !== "attente" || !D.pret);
+  bouton("lache", "Lâcher la main", "lache", false);
+  bouton("coupe", "Tout couper", "coupe", false);
+}
+
+function dessiner() {
+  const injoignable = echecs >= 5;
+  const alerte = injoignable ? `Serveur injoignable : ${panne}` : !D ? "" : D.perdu && D.actif ? "Mixxx a perdu le plan, la musique continue" : muet() ? "Mixxx ne répond plus" : "";
+  $("bandeau").hidden = !alerte;
+  $("bandeau-texte").textContent = alerte;
+  $("reprise-bandeau").hidden = injoignable;
+  $("reprise-bandeau").nextElementSibling.hidden = injoignable;
+  // Plan perdu ou Mixxx muet : le reste de l'écran se tait, c'est ici qu'une reprise ratée dit pourquoi.
+  $("bandeau-erreur").textContent = alerte && !injoignable ? D.erreur || "" : "";
+  if (!D) return;
+  const nouvelle = `${D.actif} ${D.perdu} ${muet()} ${!!D.verrou}`;
+  if (nouvelle !== vue) {                     // l'écran change sous le doigt : les confirmations tombent
+    vue = nouvelle;
+    vueDepuis = Date.now();
+    confirme = null;
+    for (const k in notes) delete notes[k];
+  }
+  $("arret").hidden = D.actif;
+  $("marche").hidden = !D.actif;
+  document.body.classList.toggle("perime", injoignable || muet());
+  $("entete").textContent = D.actif && D.courant ? `Morceau ${D.courant.n} sur ${D.morceaux.length}` : "Soirée";
+  if (D.actif) marche(); else arret();
+  if (alerte && !injoignable) bouton("reprise-bandeau", "Reprendre le set", "reprise", false);
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"), maintenant = Date.now();
+  if (!b || !D || maintenant - vueDepuis < 700) return;       // l'écran vient de changer : ce toucher visait l'ancien
+  if (b.dataset.n) {
+    depart = Number(b.dataset.n);
+    confirme = null;
+    return dessiner();
+  }
+  // Un doigt qui tambourine (poche, double toucher) ne confirme jamais : chaque toucher relance le délai.
+  const avant = touches[b.id] || 0;
+  touches[b.id] = maintenant;
+  if (maintenant - avant < DELAI) return;
+  const pas = confirme?.id === b.id ? confirme.pas : 0;
+  clearTimeout(echeance);
+  if (pas < (CONFIRMATIONS[b.id] || []).length) {
+    confirme = {id: b.id, pas: pas + 1};
+    echeance = setTimeout(() => { confirme = null; dessiner(); }, ECHEANCE);
+    return dessiner();
+  }
+  confirme = null;
+  const [action, morceau] = b.dataset.action.split(" ");
+  envoyer(b.id, morceau ? {action, morceau: Number(morceau)} : {action});
+});
+
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sonder(); });
+setInterval(dessiner, 250);
+sonder();
+</script>
+</body>
+</html>

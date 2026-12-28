@@ -1,0 +1,71 @@
+# Transitions types. Les positions sont écrites pour la durée indiquée ;
+# une transition qui choisit une autre durée les met à l'échelle.
+
+preset bass-swap        # le classique : l'entrant monte sans ses basses, on échange les basses au milieu, le sortant s'efface
+  duree 32
+  volume entrant   0:0      8:85    16:100
+  basses entrant   0:0      15.5:0  16:100
+  basses sortant   15.5:100 16:0
+  aigus  sortant   16:100   28:40
+  volume sortant   16:100   24:80   32:0
+
+preset fondu            # fondu simple, pour les morceaux calmes ou sans kick
+  duree 16
+  volume entrant   0:0      8:100
+  basses entrant   0:40     8:100
+  basses sortant   8:100    16:40
+  volume sortant   8:100    16:0
+
+preset cut              # coupe franche sur le premier temps de l'entrant, chacun à son tempo
+  duree 1
+  sans-sync
+  volume entrant   0:100
+  volume sortant   0:0
+  tempo            0:100
+
+preset loop-cut         # le sortant se referme en boucle de plus en plus courte, jusqu'au roulement d'un huitième de temps, l'entrant arrive d'un coup
+  duree 8
+  volume entrant   0:0      7.98:0   8:100
+  volume sortant   0:100    7.98:100 8:0
+  aigus  sortant   4:100    8:60
+  basses sortant   6:100    7:0
+  loop   sortant   0 1 x4
+  loop   sortant   4 1/2 x2
+  loop   sortant   5 1/4 x4
+  loop   sortant   6 1/8 x8
+  loop   sortant   7 1/16 x8
+  loop   sortant   7.5 1/32 x16
+  tempo            7.98:0   8:100
+
+preset trois-bandes     # mélange aux EQ : les aigus de l'entrant d'abord, puis ses médiums, les basses en dernier
+  duree 32
+  volume entrant   0:0      4:100
+  basses entrant   0:0      23.5:0   24:100
+  mediums entrant  0:0      12:0     20:100
+  aigus  sortant   8:100    12:30
+  mediums sortant  12:100   20:30
+  basses sortant   23.5:100 24:0
+  volume sortant   24:100   32:0
+
+preset loop-out         # le sortant tourne en boucle de 4 mesures pendant que l'entrant s'installe, échange des basses au milieu
+  duree 16
+  loop   sortant   0 4 x4
+  volume entrant   0:0      4:85     8:100
+  basses entrant   0:0      7.5:0    8:100
+  basses sortant   7.5:100  8:0
+  mediums sortant  8:100    16:40
+  volume sortant   8:100    16:0
+
+preset teaser-cut       # 8 mesures où l'entrant se devine sans ses basses, puis coupe : le sortant disparaît, les basses de l'entrant tombent
+  duree 8
+  volume entrant   0:0      0.5:70   8:100
+  basses entrant   0:0      7.98:0   8:100
+  aigus  sortant   4:100    8:50
+  volume sortant   0:100    7.98:100 8:0
+
+preset relais           # passage de relais sans calage : l'entrant commence par son introduction pendant que le sortant s'efface, chacun à son tempo
+  duree 16
+  sans-sync
+  volume entrant   0:0      6:100
+  basses sortant   2:100    10:30
+  volume sortant   4:100    16:0

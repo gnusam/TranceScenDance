@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.6">
+    <info>
+        <name>Setcode (set programmé)</name>
+        <author>gnusam</author>
+        <description>Joue un set écrit à l'avance : reçoit le plan de setcode.py sur le port Midi Through</description>
+    </info>
+    <controller id="Midi Through">
+        <scriptfiles>
+            <file functionprefix="Setcode" filename="Setcode.js"/>
+        </scriptfiles>
+        <controls>
+            <control>
+                <group>[Master]</group>
+                <key>Setcode.incomingData</key>
+                <description>Plan et ordres envoyés par setcode.py</description>
+                <status>0xF0</status>
+                <options>
+                    <Script-Binding/>
+                </options>
+            </control>
+        </controls>
+        <outputs/>
+    </controller>
+</MixxxControllerPreset>

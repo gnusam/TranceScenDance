@@ -1,0 +1,172 @@
+# Table de vérité du mapping DDJ-FLX2 4 decks (perso). Contrat complet : CONTRAT.md.
+# Lue par tools/check_mapping.py, tools/build_xml.py et le générateur du XML ; jamais éditée par le XML lui-même.
+#
+# [[control]] : une table par message MIDI entrant. Écrite ici en tableau de tables inline (control = [...]), une ligne
+# par message : tomllib la lit exactement comme une suite de [[control]].
+#   name     nom du contrôle (le nom du TOML gzyk quand il existe ; l'entrée LSB d'un 14 bits prend le suffixe _lsb).
+#   side     "L", "R", ou "M" pour le mixer global. Groupe XML d'un contrôle scripté : [Channel1] si "L", [Channel2] si "R", [Master] si "M".
+#   status   octet de statut, ex. 0x90.
+#   midino   numéro de note ou de CC.
+#   handler  "DDJFLX2.xxx", ou "" pour un contrôle déclaré mais non branché (absent du XML).
+#   key, group, options
+#            à la place de handler : binding direct, réservé aux groupes sans deck ([Master], [Library]).
+#   led      nom de LED, facultatif ; l'adresse de la LED est l'adresse du contrôle. Deux contrôles d'un côté qui portent
+#            le même nom de LED (bouton et jumeau shift) sont écrits ensemble par DDJFLX2.led.
+#   source   "gzyk", "releve" ou "constructeur".
+#
+# [[pad_range]] : plage de pads développée par le générateur.
+#   side, status, first_midino, count, mode, shift, handler.
+#   La LED d'un pad est à l'adresse de sa note, dans la plage du mode courant du côté (R2, R3 dans CONTRAT.md).
+#
+# [handlers] : fichier propriétaire de chaque handler, ex. "DDJFLX2.play" = "transport".
+#   Un handler découvert au relevé y est inscrit par la micro-tâche 6, par personne d'autre.
+#   Un handler gelé qu'aucun contrôle ne porte n'y figure pas (syncShift, playShift) : il n'est pas à écrire.
+#
+# [decisions] : remplie par la micro-tâche 6 (clés toggle, pad_modes, leds, keepalive, sync_long).
+#   Valeurs possibles et pièces : CONTRAT.md, section « Décisions issues des relevés ».
+
+schema = 1
+
+control = [
+  # Deck gauche, boutons (status 0x90).
+  { name = "play_l", side = "L", status = 0x90, midino = 0x0B, handler = "DDJFLX2.play", led = "play", source = "gzyk" },
+  { name = "play_l_shift", side = "L", status = 0x90, midino = 0x47, handler = "", led = "play", source = "gzyk" },  # aucune fonction FLX4 à cette adresse
+  { name = "cue_l", side = "L", status = 0x90, midino = 0x0C, handler = "DDJFLX2.cue", led = "cue", source = "gzyk" },
+  { name = "cue_l_shift", side = "L", status = 0x90, midino = 0x48, handler = "DDJFLX2.cueShift", led = "cue", source = "gzyk" },
+  { name = "sync_l", side = "L", status = 0x90, midino = 0x58, handler = "DDJFLX2.sync", led = "sync", source = "gzyk" },
+  { name = "sync_l_shift", side = "L", status = 0x90, midino = 0x2A, handler = "", source = "gzyk" },  # la platine y arme la sélection du mode des pads (relevé C-A)
+  { name = "sync_l_long", side = "L", status = 0x90, midino = 0x5C, handler = "DDJFLX2.syncLong", source = "releve" },  # sync seul maintenu (relevé B)
+  { name = "shift_l", side = "L", status = 0x90, midino = 0x3F, handler = "DDJFLX2.shiftPressed", source = "gzyk" },
+  { name = "hpcue_l", side = "L", status = 0x90, midino = 0x54, handler = "DDJFLX2.pfl", led = "pfl", source = "gzyk" },
+  { name = "hpcue_l_shift", side = "L", status = 0x90, midino = 0x08, handler = "DDJFLX2.fxSelect", source = "gzyk" },  # LED 0x39 d'après le PDF, non déclarée
+  { name = "jog_l_touch", side = "L", status = 0x90, midino = 0x36, handler = "DDJFLX2.jogTouch", source = "gzyk" },
+  { name = "jog_l_touch_shift", side = "L", status = 0x90, midino = 0x67, handler = "DDJFLX2.jogTouch", source = "gzyk" },
+  { name = "fader_l_shift_a", side = "L", status = 0x90, midino = 0x66, handler = "", source = "gzyk" },  # non vu au relevé C-C
+  { name = "fader_l_shift_b", side = "L", status = 0x90, midino = 0x52, handler = "", source = "gzyk" },  # vu au relevé C-C
+  { name = "fader_l_shift_c", side = "L", status = 0x90, midino = 0x5D, handler = "", source = "constructeur" },  # note 93 du PDF, non vue
+  # Deck gauche, sélection du mode des pads : shift + sync court, puis pad 1 à 4 (relevés C-A et D).
+  { name = "padmode_l_hotcue", side = "L", status = 0x90, midino = 0x00, handler = "DDJFLX2.padModeSelect", source = "releve" },
+  { name = "padmode_l_padfx", side = "L", status = 0x90, midino = 0x05, handler = "DDJFLX2.padModeSelect", source = "releve" },
+  { name = "padmode_l_loop", side = "L", status = 0x90, midino = 0x01, handler = "DDJFLX2.padModeSelect", source = "releve" },
+  { name = "padmode_l_sampler", side = "L", status = 0x90, midino = 0x03, handler = "DDJFLX2.padModeSelect", source = "releve" },
+  # Deck gauche, CC (status 0xB0 ; CFX sur 0xB6).
+  { name = "tempo_l", side = "L", status = 0xB0, midino = 0x00, handler = "DDJFLX2.tempo", source = "gzyk" },
+  { name = "tempo_l_lsb", side = "L", status = 0xB0, midino = 0x20, handler = "DDJFLX2.tempo", source = "gzyk" },
+  { name = "jog_l_turn", side = "L", status = 0xB0, midino = 0x22, handler = "DDJFLX2.jogTurn", source = "gzyk" },
+  { name = "jog_l_turn_vinyl_off", side = "L", status = 0xB0, midino = 0x23, handler = "DDJFLX2.jogTurn", source = "constructeur" },
+  { name = "jog_l_edge", side = "L", status = 0xB0, midino = 0x21, handler = "DDJFLX2.jogTurn", source = "gzyk" },
+  { name = "jog_l_shift", side = "L", status = 0xB0, midino = 0x29, handler = "DDJFLX2.jogSearch", source = "gzyk" },
+  { name = "fader_l", side = "L", status = 0xB0, midino = 0x13, handler = "DDJFLX2.volume", source = "gzyk" },
+  { name = "fader_l_lsb", side = "L", status = 0xB0, midino = 0x33, handler = "DDJFLX2.volume", source = "gzyk" },
+  { name = "eq_hi_l", side = "L", status = 0xB0, midino = 0x07, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_hi_l_lsb", side = "L", status = 0xB0, midino = 0x27, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_mid_l", side = "L", status = 0xB0, midino = 0x0B, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_mid_l_lsb", side = "L", status = 0xB0, midino = 0x2B, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_low_l", side = "L", status = 0xB0, midino = 0x0F, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_low_l_lsb", side = "L", status = 0xB0, midino = 0x2F, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "cfx_l", side = "L", status = 0xB6, midino = 0x17, handler = "DDJFLX2.cfx", source = "gzyk" },
+  { name = "cfx_l_lsb", side = "L", status = 0xB6, midino = 0x37, handler = "DDJFLX2.cfx", source = "gzyk" },
+
+  # Deck droit, boutons (status 0x91).
+  { name = "play_r", side = "R", status = 0x91, midino = 0x0B, handler = "DDJFLX2.play", led = "play", source = "gzyk" },
+  { name = "play_r_shift", side = "R", status = 0x91, midino = 0x47, handler = "", led = "play", source = "gzyk" },
+  { name = "cue_r", side = "R", status = 0x91, midino = 0x0C, handler = "DDJFLX2.cue", led = "cue", source = "gzyk" },
+  { name = "cue_r_shift", side = "R", status = 0x91, midino = 0x48, handler = "DDJFLX2.cueShift", led = "cue", source = "gzyk" },
+  { name = "sync_r", side = "R", status = 0x91, midino = 0x58, handler = "DDJFLX2.sync", led = "sync", source = "gzyk" },
+  { name = "sync_r_shift", side = "R", status = 0x91, midino = 0x2A, handler = "", source = "gzyk" },
+  { name = "sync_r_long", side = "R", status = 0x91, midino = 0x5C, handler = "DDJFLX2.syncLong", source = "constructeur" },  # adresse du PDF (qui la donne à shift + sync), fonction par symétrie du relevé B gauche, à confirmer
+  { name = "shift_r", side = "R", status = 0x91, midino = 0x3F, handler = "DDJFLX2.shiftPressed", source = "gzyk" },
+  { name = "hpcue_r", side = "R", status = 0x91, midino = 0x54, handler = "DDJFLX2.pfl", led = "pfl", source = "gzyk" },
+  { name = "hpcue_r_shift", side = "R", status = 0x91, midino = 0x07, handler = "DDJFLX2.fxSelect", source = "gzyk" },  # note 7 (relevé B), pas 8 comme le PDF
+  { name = "jog_r_touch", side = "R", status = 0x91, midino = 0x36, handler = "DDJFLX2.jogTouch", source = "gzyk" },
+  { name = "jog_r_touch_shift", side = "R", status = 0x91, midino = 0x67, handler = "DDJFLX2.jogTouch", source = "gzyk" },
+  { name = "fader_r_shift_a", side = "R", status = 0x91, midino = 0x66, handler = "", source = "gzyk" },
+  { name = "fader_r_shift_b", side = "R", status = 0x91, midino = 0x52, handler = "", source = "gzyk" },
+  { name = "fader_r_shift_c", side = "R", status = 0x91, midino = 0x5D, handler = "", source = "constructeur" },
+  # Deck droit, sélection du mode des pads : symétrie d'après le PDF, à confirmer.
+  { name = "padmode_r_hotcue", side = "R", status = 0x91, midino = 0x00, handler = "DDJFLX2.padModeSelect", source = "constructeur" },
+  { name = "padmode_r_padfx", side = "R", status = 0x91, midino = 0x05, handler = "DDJFLX2.padModeSelect", source = "constructeur" },
+  { name = "padmode_r_loop", side = "R", status = 0x91, midino = 0x01, handler = "DDJFLX2.padModeSelect", source = "constructeur" },
+  { name = "padmode_r_sampler", side = "R", status = 0x91, midino = 0x03, handler = "DDJFLX2.padModeSelect", source = "constructeur" },
+  # Deck droit, CC (status 0xB1 ; CFX sur 0xB6).
+  { name = "tempo_r", side = "R", status = 0xB1, midino = 0x00, handler = "DDJFLX2.tempo", source = "gzyk" },
+  { name = "tempo_r_lsb", side = "R", status = 0xB1, midino = 0x20, handler = "DDJFLX2.tempo", source = "gzyk" },
+  { name = "jog_r_turn", side = "R", status = 0xB1, midino = 0x22, handler = "DDJFLX2.jogTurn", source = "gzyk" },
+  { name = "jog_r_turn_vinyl_off", side = "R", status = 0xB1, midino = 0x23, handler = "DDJFLX2.jogTurn", source = "constructeur" },
+  { name = "jog_r_edge", side = "R", status = 0xB1, midino = 0x21, handler = "DDJFLX2.jogTurn", source = "gzyk" },
+  { name = "jog_r_shift", side = "R", status = 0xB1, midino = 0x29, handler = "DDJFLX2.jogSearch", source = "gzyk" },
+  { name = "fader_r", side = "R", status = 0xB1, midino = 0x13, handler = "DDJFLX2.volume", source = "gzyk" },
+  { name = "fader_r_lsb", side = "R", status = 0xB1, midino = 0x33, handler = "DDJFLX2.volume", source = "gzyk" },
+  { name = "eq_hi_r", side = "R", status = 0xB1, midino = 0x07, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_hi_r_lsb", side = "R", status = 0xB1, midino = 0x27, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_mid_r", side = "R", status = 0xB1, midino = 0x0B, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_mid_r_lsb", side = "R", status = 0xB1, midino = 0x2B, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_low_r", side = "R", status = 0xB1, midino = 0x0F, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "eq_low_r_lsb", side = "R", status = 0xB1, midino = 0x2F, handler = "DDJFLX2.eq", source = "gzyk" },
+  { name = "cfx_r", side = "R", status = 0xB6, midino = 0x18, handler = "DDJFLX2.cfx", source = "gzyk" },
+  { name = "cfx_r_lsb", side = "R", status = 0xB6, midino = 0x38, handler = "DDJFLX2.cfx", source = "gzyk" },
+
+  # Mixer global (canal 6).
+  { name = "xfader", side = "M", status = 0xB6, midino = 0x1F, key = "crossfader", group = "[Master]", options = "fourteen-bit-msb", source = "gzyk" },
+  { name = "xfader_lsb", side = "M", status = 0xB6, midino = 0x3F, key = "crossfader", group = "[Master]", options = "fourteen-bit-lsb", source = "gzyk" },
+  { name = "master_level", side = "M", status = 0xB6, midino = 0x08, handler = "", source = "gzyk" },  # réglage matériel sur la FLX4, non mappé par Mixxx
+  { name = "master_level_lsb", side = "M", status = 0xB6, midino = 0x28, handler = "", source = "gzyk" },
+  { name = "headphone_level", side = "M", status = 0xB6, midino = 0x0D, handler = "", source = "gzyk" },  # absent du XML FLX4 ; matériel ou non sur la FLX2 : à relever
+  { name = "headphone_level_lsb", side = "M", status = 0xB6, midino = 0x2D, handler = "", source = "gzyk" },
+  { name = "master_btn", side = "M", status = 0x96, midino = 0x63, handler = "", led = "master_cue", source = "gzyk" },  # MASTER seul : cue master au casque, câblé en matériel sur la FLX4 ; LED d'après le PDF
+  { name = "master_btn_shift", side = "M", status = 0x96, midino = 0x00, handler = "DDJFLX2.deckToggle", source = "releve" },  # shift + MASTER (SMART CFX) : bascule, R1a
+  { name = "smart_fader", side = "M", status = 0x96, midino = 0x01, handler = "", led = "smart_fader", source = "gzyk" },  # LED d'après le PDF
+  { name = "smart_fader_shift", side = "M", status = 0x96, midino = 0x09, handler = "", source = "releve" },
+]
+
+# Pads : la platine gère le mode (R2, cas H) et le dit par la plage de notes. Canal 7 et 8 (0x97, 0x98) : deck gauche
+# sans et avec shift, relevés C-A, C-B et D. Canal 9 et 10 (0x99, 0x9A) : deck droit, symétrie d'après le PDF, à
+# confirmer (le relevé gzyk n'a vu que la plage 0 à 7). Mode 1 à 4 = HOT CUE, PAD FX, LOOP, SAMPLER d'après la
+# sérigraphie de la platine, à confirmer par l'usage.
+pad_range = [
+  { side = "L", status = 0x97, first_midino = 0x00, count = 8, mode = "hotcue", shift = false, handler = "DDJFLX2.padPressed" },
+  { side = "L", status = 0x98, first_midino = 0x00, count = 8, mode = "hotcue", shift = true, handler = "DDJFLX2.padPressed" },
+  { side = "L", status = 0x97, first_midino = 0x10, count = 8, mode = "padfx", shift = false, handler = "DDJFLX2.padPressed" },
+  { side = "L", status = 0x98, first_midino = 0x10, count = 8, mode = "padfx", shift = true, handler = "DDJFLX2.padPressed" },
+  { side = "L", status = 0x97, first_midino = 0x60, count = 8, mode = "loop", shift = false, handler = "DDJFLX2.padPressed" },
+  { side = "L", status = 0x98, first_midino = 0x60, count = 8, mode = "loop", shift = true, handler = "DDJFLX2.padPressed" },
+  { side = "L", status = 0x97, first_midino = 0x30, count = 8, mode = "sampler", shift = false, handler = "DDJFLX2.padPressed" },
+  { side = "L", status = 0x98, first_midino = 0x30, count = 8, mode = "sampler", shift = true, handler = "DDJFLX2.padPressed" },
+  { side = "R", status = 0x99, first_midino = 0x00, count = 8, mode = "hotcue", shift = false, handler = "DDJFLX2.padPressed" },
+  { side = "R", status = 0x9A, first_midino = 0x00, count = 8, mode = "hotcue", shift = true, handler = "DDJFLX2.padPressed" },
+  { side = "R", status = 0x99, first_midino = 0x10, count = 8, mode = "padfx", shift = false, handler = "DDJFLX2.padPressed" },
+  { side = "R", status = 0x9A, first_midino = 0x10, count = 8, mode = "padfx", shift = true, handler = "DDJFLX2.padPressed" },
+  { side = "R", status = 0x99, first_midino = 0x60, count = 8, mode = "loop", shift = false, handler = "DDJFLX2.padPressed" },
+  { side = "R", status = 0x9A, first_midino = 0x60, count = 8, mode = "loop", shift = true, handler = "DDJFLX2.padPressed" },
+  { side = "R", status = 0x99, first_midino = 0x30, count = 8, mode = "sampler", shift = false, handler = "DDJFLX2.padPressed" },
+  { side = "R", status = 0x9A, first_midino = 0x30, count = 8, mode = "sampler", shift = true, handler = "DDJFLX2.padPressed" },
+]
+
+[handlers]
+"DDJFLX2.init" = "core"
+"DDJFLX2.shutdown" = "core"
+"DDJFLX2.shiftPressed" = "core"
+"DDJFLX2.deckToggle" = "core"
+"DDJFLX2.play" = "transport"
+"DDJFLX2.cue" = "transport"
+"DDJFLX2.cueShift" = "transport"
+"DDJFLX2.sync" = "transport"
+"DDJFLX2.syncLong" = "transport"  # ajouté par MT6 : note 0x5C, fonction FLX4 syncLongPressed
+"DDJFLX2.tempo" = "transport"
+"DDJFLX2.jogTurn" = "transport"
+"DDJFLX2.jogSearch" = "transport"
+"DDJFLX2.jogTouch" = "transport"
+"DDJFLX2.volume" = "mixer"
+"DDJFLX2.eq" = "mixer"
+"DDJFLX2.cfx" = "mixer"
+"DDJFLX2.pfl" = "mixer"
+"DDJFLX2.fxSelect" = "mixer"
+"DDJFLX2.padPressed" = "pads"
+"DDJFLX2.padModeSelect" = "pads"  # ajouté par MT6 : notes de sélection du mode, canal du deck
+
+[decisions]
+toggle = "shift_master"  # R1a : shift + MASTER, côté du shift tenu ; non vérifié à l'oreille (MT10)
+pad_modes = "H"          # R2 : modes gérés par la platine, lus dans la plage de notes
+leds = "full"            # R3 : LED à l'adresse du contrôle (pads observés ; play, cue, sync, casque d'après le PDF)
+keepalive = false        # R5 : pas de sysex keep-alive ; à confirmer à MT10 (LED sans keep-alive)
+sync_long = "sync_lock"  # sync seul maintenu (0x5C) : sync_enabled = 1, comme la FLX4

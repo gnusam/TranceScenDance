@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="data:,">
+<title>Set du nouvel an</title>
+<style>
+:root{--bg:#141414;--panel:#1f1f1f;--line:#333;--text:#eee;--dim:#999;--acc:#F5A623;--ok:#2f9e62;--bad:#c8463c;--a:#4a8ad8;--b:#1fa87c;--ec:#e879f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+input,select,button{background:#2a2a2a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;min-height:44px;min-width:44px;touch-action:manipulation}
+button{cursor:pointer}button:disabled{opacity:.35}
+button.on{background:var(--acc);border-color:var(--acc);color:#141414;font-weight:600}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:640px;margin:auto}
+.bar{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.scroll{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.sub{color:var(--dim);font-size:12px}
+.warn{color:var(--acc);font-size:13px;margin:8px 0}
+.rouge{color:#ff6b5e}.vert{color:#5cc98a}.loin{color:var(--acc);font-weight:600}
+.eloigne{border:1px solid var(--acc);background:#2d2616;border-radius:8px;padding:10px}
+.accorde{border:1px solid var(--ok);background:#18271f;border-radius:8px;padding:10px;font-size:13px;margin:8px 0}
+.eloigne button{width:100%;margin:8px 0 4px}
+.accorde .sub{margin-top:6px}.accorde .puces{margin:2px 0 8px}.accorde .un{margin:-2px 0 8px}.accorde .outils{margin-top:8px}
+.rail-ton{position:relative;height:44px;margin-top:6px}
+.main-ton{position:absolute;top:0;height:44px;min-width:64px;display:flex;align-items:center;justify-content:center;padding:0 8px;border-radius:8px;background:#22d3ee;color:#06282d;font-weight:700;font-size:13px;white-space:nowrap;touch-action:none;cursor:ew-resize;z-index:4}
+#alerte{position:fixed;left:8px;right:8px;top:8px;z-index:20;background:var(--bad);color:#fff;border:0;text-align:left;box-shadow:0 4px 16px #000a}
+#alerte.info{background:var(--panel);color:var(--text);border:1px solid var(--acc)}
+
+.row{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #2a2a2a;border-radius:0;padding:10px 8px}
+.row.vue{box-shadow:inset 3px 0 var(--acc)}
+.row .num{width:24px;color:var(--dim);text-align:right;flex:none}
+.row .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .etat{flex:none;font-size:12px;width:62px;text-align:right}
+
+#num{flex:1;text-align:center;font-size:18px;font-weight:600}
+#corps{padding:0 8px 16px}
+.duo{display:grid;gap:6px;margin-top:8px}
+.morceau{border-left:4px solid var(--a);background:var(--panel);border-radius:6px;padding:6px 10px}
+.morceau.b{border-color:var(--b)}
+.morceau b{display:block;overflow-wrap:anywhere}
+.erreur{background:#3a1f1d;border:1px solid var(--bad);color:#ffb4ac;border-radius:8px;padding:10px;margin-top:8px}
+
+#graphe{position:relative;margin-top:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#axe{position:sticky;top:0;z-index:5;background:var(--bg);cursor:pointer;touch-action:manipulation}
+/* Ce qui porte des boutons dans le graphique : fond opaque, les traits « écoute » et tête de lecture passent derrière. */
+.dessus{display:flow-root;position:relative;z-index:4;background:var(--bg)}
+svg{display:block;overflow:visible}
+svg text{fill:var(--dim);font:11px system-ui,sans-serif}
+svg text.zero{fill:var(--text);font-weight:700}
+svg text.drapeau{fill:#141414;font-weight:700}
+#repere{position:absolute;top:44px;bottom:0;margin-left:-1px;border-left:2px dashed var(--ec);z-index:3;pointer-events:none}
+.titre{display:flex;gap:6px;align-items:center;font-size:12px;padding:8px 0 3px;color:var(--dim)}
+.titre i{width:8px;height:8px;border-radius:50%;background:var(--a)}
+.titre.b i{background:var(--b)}
+.titre.t i{background:var(--acc)}
+.titre em{font-style:normal;color:var(--acc)}
+.titre span{margin-left:auto;color:var(--text);font-weight:600}
+.trace{position:relative;touch-action:pan-y}
+.onde{display:block;height:71px;touch-action:pan-y;cursor:ew-resize}
+.poignee{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none;z-index:2}
+#tete{position:absolute;top:44px;bottom:0;width:2px;margin-left:-1px;background:#ef4444;z-index:3;pointer-events:none}
+#tete::before{content:"";position:absolute;left:-5px;top:0;border:6px solid transparent;border-top:8px solid #ef4444}
+
+h3{font-size:13px;color:var(--dim);font-weight:600;margin:18px 0 6px}
+h3 b{color:var(--text)}
+.puces{display:flex;gap:6px;flex-wrap:wrap}
+.puces button{flex:1 0 auto;border-radius:22px}
+.pas{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr;gap:6px;align-items:center;margin-top:6px}
+.pas output{text-align:center;font-size:26px;font-weight:700;line-height:1.1;white-space:nowrap}
+.pas output small{display:block;font-size:11px;font-weight:600;color:var(--a)}
+.pas.b output small{color:var(--b)}
+.butee{min-height:16px;font-size:11px;line-height:16px;text-align:center;color:var(--acc)}
+.un{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;align-items:center;text-align:center}
+.outils{display:flex;gap:6px;margin-top:12px}
+.outils>*{flex:1;min-width:0}
+.durees{flex-wrap:nowrap}
+.durees button{flex:1 1 0;padding:8px 2px}
+.durees button:last-child{flex:2 1 0;white-space:nowrap}
+.rangee{height:44px;touch-action:pan-y;cursor:pointer}
+.rangee svg{pointer-events:none}
+.rangee text{paint-order:stroke;stroke:#141414;stroke-width:3px}
+.panneau{padding:4px 0}
+.panneau .puces{flex-wrap:nowrap;gap:3px;margin:4px 0 6px}
+.panneau .puces button{flex:1 1 0;min-width:0;padding:8px 0}
+.tours+.sub{margin-top:6px}
+.tours{display:grid;grid-template-columns:1fr 1.3fr 1fr 1.6fr;gap:6px;align-items:center;text-align:center}
+.le-un summary{min-height:44px;display:flex;align-items:center;cursor:pointer;margin-top:12px;color:var(--dim);font-size:13px;font-weight:600}
+.le-un summary::before{content:"";border:5px solid transparent;border-left-color:currentColor;margin-right:4px}
+.le-un[open] summary::before{border-left-color:transparent;border-top-color:currentColor;margin-top:4px}
+.le-un h3{margin-top:4px}
+
+#pied{background:var(--panel);border-top:1px solid var(--line);padding:4px 8px calc(8px + env(safe-area-inset-bottom))}
+#pied .ligne{display:flex;gap:6px;align-items:center}
+#etat{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;max-height:4.2em;overflow:auto}
+#reproposer{background:none;border:0;color:var(--dim);font-size:12px;text-decoration:underline}
+#ecouter{flex:1}#stop{flex:.7}
+#valider{flex:1.6;background:var(--ok);border-color:var(--ok);font-weight:600;padding:8px 4px}
+</style>
+</head>
+<body>
+<button id="alerte" hidden></button>
+
+<section id="liste" class="view">
+  <div class="bar">
+    <b id="compte" class="grow">Chargement</b>
+    <a href="/soiree" id="lien-soiree" style="color:var(--dim);min-height:44px;display:none;align-items:center;padding:0 10px">Soirée</a>
+    <script>
+      // Le lien n'apparaît que si le serveur en service connaît l'écran Soirée.
+      fetch("/api/soiree").then(function(r) { if (r.ok) { document.getElementById("lien-soiree").style.display = "flex"; } }).catch(function() {});
+    </script>
+    <button id="filtre">À faire</button>
+  </div>
+  <div id="lignes" class="scroll"></div>
+</section>
+
+<section id="detail" class="view" hidden>
+  <div class="bar">
+    <button id="retour">Liste</button>
+    <b id="num"></b>
+    <button id="prec" aria-label="Transition précédente"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 4 7 10l6 6"/></svg></button>
+    <button id="suiv" aria-label="Transition suivante"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m7 4 6 6-6 6"/></svg></button>
+  </div>
+  <div id="corps" class="scroll"></div>
+  <div id="pied">
+    <div class="ligne"><div id="etat"></div><button id="reproposer">Reproposer</button></div>
+    <div class="ligne"><button id="ecouter">Écouter</button><button id="stop">Stop</button><button id="valider">Valider et suivante</button></div>
+  </div>
+</section>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const fr = (x) => String(Math.round(x * 100) / 100).replace(".", ",");
+const borne = (x, mini, maxi) => Math.min(Math.max(x, mini), maxi);
+const lieu = {a: "sortant", b: "entrant"};
+const maj = (s) => s[0].toUpperCase() + s.slice(1);
+const NOMS_PISTES = {volume: "Volume", basses: "Basses", mediums: "Médiums", aigus: "Aigus", filtre: "Filtre"};
+const H = 62, PAD = 6;                       // hauteur d'une piste et marge latérale du graphique
+const HO = 56, CALES = {a: "depart", b: "entree"};   // hauteur d'une forme d'onde, champ que son glisser règle
+const ondes = {};                            // formes d'onde par id, null tant qu'elles sont en route
+const HA = 44, ecoutes = {};                 // hauteur de la règle ; mesure où commence l'écoute, par paire de morceaux
+let echecs = 0, bandeau = "", actualisation = false;   // sondages ratés de suite, bandeau qu'ils ont ouvert
+
+let D = null, M = {}, cur = null;            // données du serveur, morceaux par id, transition ouverte
+let aFaire = localStorage.getItem("setcode.filtre") === "1", defilement = 0, derniereVue = null;
+let file = Promise.resolve();                // les écritures partent une par une, dans l'ordre
+const attente = {};                          // écritures en route par transition ou morceau
+let glisse = null, tap = null, aRedessiner = false, envoiValider = false;
+let derniere = {taille: 1, n: 4};            // ce qu'on pose en touchant un endroit libre
+let choisie = null;                          // loop sélectionnée : {cle, d, a}, retrouvée après chaque redessin
+let dansGraphe = false;                      // le dernier appui était dans le graphe
+let suivi = null;                            // écoute en cours : {i, n, phase, texte, debut, pos, depuis}
+
+/* ---------- serveur ---------- */
+
+async function api(url, corps) {
+  const r = await fetch(url, corps === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corps)});
+  const j = await r.json().catch(() => ({erreur: `réponse illisible (${r.status})`}));
+  if (!r.ok) throw new Error(j.erreur || r.statusText);
+  return j;
+}
+
+function alerte(texte, info = false) {             // info : la page dit ce qu'elle a fait, sans rouge d'erreur
+  $("alerte").classList.toggle("info", info);
+  $("alerte").textContent = texte;
+  $("alerte").hidden = !texte;
+}
+
+// L'enchaînement à l'écran, et le numéro qu'il porte à cet instant : le set peut être réordonné à tout moment.
+const ouverte = () => (D && cur !== null ? D.transitions[cur - 1] : undefined);
+const retrouver = (cle) => D.transitions.find((t) => paire(t) === cle);
+
+function adopter(frais) {
+  const avant = ouverte();
+  if (D && frais.version !== D.version) for (const id in ondes) delete ondes[id];   // un tempo a pu changer
+  D = frais;
+  M = Object.fromEntries(D.morceaux.map((m) => [m.id, m]));
+  if (avant) suivre(paire(avant));
+}
+
+// On reste sur l'enchaînement ouvert, pas sur son numéro ; s'il a quitté le set, retour à la liste.
+function suivre(cle) {
+  const t = retrouver(cle);
+  if (!t) {
+    montrer(null);
+    history.back();
+    return alerte("Le set a changé : cet enchaînement n'existe plus.");
+  }
+  if (t.i === cur) return;
+  cur = derniereVue = t.i;
+  localStorage.setItem("setcode.ouverte", t.i);
+  history.replaceState({t: t.i}, "", "#" + t.i);
+}
+
+async function recharger() { adopter(await api("/api/set")); }
+
+// La version a changé (réglage fait hors de la page, serveur relancé) : on recharge et on réaffiche sur place.
+function actualiser(version) {
+  if (!D || version === undefined || version === D.version || actualisation || glisse) return;
+  actualisation = true;
+  enFile(async () => {
+    try {
+      const frais = await api("/api/set");
+      if (glisse) return;                         // un geste a commencé : ce sera au prochain sondage
+      adopter(frais);
+      redessiner();
+      dessinerEtat();
+    } catch (e) {                                 // rien à dire : le prochain sondage réessaie
+    } finally { actualisation = false; }
+  });
+}
+
+// Une coupure brève (serveur relancé) passe sans rien afficher.
+function rate(e) {
+  if (++echecs !== 5) return;
+  bandeau = "Serveur injoignable : " + e.message;
+  alerte(bandeau);
+}
+
+function repondu(version) {
+  echecs = 0;
+  if (bandeau && $("alerte").textContent === bandeau) alerte("");
+  bandeau = "";
+  actualiser(version);
+}
+
+// Sans écoute en cours, un sondage léger voit les changements faits côté serveur.
+async function veiller() {
+  if (!D || document.hidden || (suivi && suivi.lance && !suivi.fini)) return;
+  try { repondu((await api("/api/etat?depuis=999999999999")).version); } catch (e) { rate(e); }
+}
+
+function enFile(travail) {
+  const p = file.then(travail).then(() => true, async (e) => {
+    alerte(e.message);
+    await recharger().then(redessiner, () => {});       // on revient à ce que le serveur a vraiment
+    return false;
+  });
+  file = p;
+  return p;
+}
+
+// Ce qui désigne une transition dans un envoi : le serveur suit la paire (a, b) si le numéro a changé.
+const cible = (t) => ({i: t.i, a: t.a, b: t.b});
+
+// Envoie des champs de la transition t, celle que l'utilisateur avait sous les yeux ; la réponse ne
+// remplace l'état que s'il n'y a plus rien derrière.
+function poster(t, champs, url = "/api/transition") {
+  const cle = paire(t);
+  if (url === "/api/transition") Object.assign(t, champs);
+  attente[cle] = (attente[cle] || 0) + 1;
+  alerte("");
+  return enFile(async () => {
+    let r;
+    try { r = await api(url, {...cible(t), ...champs}); }
+    finally { attente[cle]--; }
+    const la = retrouver(cle);
+    if (!la || la.i !== r.i) { await recharger(); redessiner(); }        // le set a bougé : on recharge tout
+    else if (!attente[cle]) { D.transitions[r.i - 1] = r; redessiner(); }
+  });
+}
+
+function decalerUn(id, sens) {
+  const m = M[id], cle = "m" + id;
+  m.un = (m.un + sens + 4) % 4;
+  attente[cle] = (attente[cle] || 0) + 1;
+  const un = m.un;
+  alerte("");
+  redessiner();
+  enFile(async () => {
+    try { await api("/api/morceau", {id, un}); }
+    finally { attente[cle]--; }
+    if (!attente[cle]) { await recharger(); redessiner(); }
+  });
+}
+
+/* ---------- navigation ---------- */
+
+function montrer(i) {
+  if (cur === null) defilement = $("lignes").scrollTop;
+  const change = i !== cur;
+  cur = i;
+  $("liste").hidden = i !== null;
+  $("detail").hidden = i === null;
+  if (i === null) {
+    localStorage.removeItem("setcode.ouverte");
+    sessionStorage.removeItem("setcode.paire");
+    dessinerListe();
+    $("lignes").scrollTop = defilement;
+    return;
+  }
+  derniereVue = i;
+  localStorage.setItem("setcode.ouverte", i);
+  sessionStorage.setItem("setcode.paire", paire(D.transitions[i - 1]));   // pour rouvrir par la paire après un rechargement
+  if (change) choisie = null;
+  dessiner();
+  dessinerEtat();
+  if (change) $("corps").scrollTop = 0;
+}
+
+function ouvrir(i) { history.pushState({t: i}, "", "#" + i); montrer(i); }
+function aller(i) { history.replaceState({t: i}, "", "#" + i); montrer(i); }
+function redessiner() {
+  if (!D) return;
+  if (glisse) { aRedessiner = true; return; }
+  cur === null ? dessinerListe() : dessiner();
+}
+
+/* ---------- liste ---------- */
+
+const accords = (a, b) => `${esc(a.camelot || "?")} -&gt; ${esc(b.camelot || "?")}`;
+
+function dessinerListe() {
+  const T = D.transitions;
+  $("compte").textContent = `${T.filter((t) => t.valide).length} / ${T.length} validées`;
+  $("filtre").classList.toggle("on", aFaire);
+  const haut = $("lignes").scrollTop;
+  $("lignes").innerHTML = T.filter((t) => !aFaire || !t.valide || t.erreur).map((t) => {
+    const a = M[t.a], b = M[t.b];
+    const etat = t.erreur ? ["rouge", "erreur"] : t.valide ? ["vert", "validée"] : ["sub", "à écouter"];
+    return `<button class="row${t.i === derniereVue ? " vue" : ""}" data-i="${t.i}">
+      <span class="num">${t.i}</span>
+      <span class="grow"><span class="t">${esc(a.titre)}</span><span class="t">-&gt; ${esc(b.titre)}</span>
+      <span class="sub">${esc(t.comme || "sur mesure")} · ${Math.round(a.bpm)} -&gt; ${Math.round(b.bpm)} BPM · <span${t.accord === false && !t.effectif?.ton ? ' class="loin"' : ""}>${accords(a, b)}</span>${t.effectif?.ton ? " accordé" : ""}</span></span>
+      <span class="etat ${etat[0]}">${etat[1]}</span></button>`;
+  }).join("") || '<p style="padding:16px" class="sub">Tout est validé.</p>';
+  $("lignes").scrollTop = haut;
+}
+
+/* ---------- graphique ---------- */
+
+function echelle(t) {
+  const duree = t.effectif.duree, W = $("corps").clientWidth - 16, span = duree + 16;
+  const px = (W - 2 * PAD) / span;
+  const pas = span <= 28 ? 4 : span <= 64 ? 8 : 16;
+  const reperes = [-8];
+  for (let x = Math.ceil(-8 / pas) * pas; x <= duree + 8; x += pas) if (x > -8 + pas / 2 || x === 0) reperes.push(x);
+  if (reperes.every((x) => Math.abs(x - duree) >= pas / 2)) reperes.push(duree);
+  return {W, duree, px, reperes, X: (m) => PAD + (m + 8) * px};
+}
+
+const bornesValeur = (k) => (k === "filtre" ? [-100, 100] : [0, 100]);
+const Y = (k, v) => { const [mini, maxi] = bornesValeur(k); return 6 + (maxi - v) / (maxi - mini) * (H - 12); };
+
+function fond(E, h) {
+  const {X, duree, reperes} = E;
+  return `<rect x="0" y="0" width="${E.W}" height="${h}" rx="6" fill="#242424"/>
+    <rect x="0" y="0" width="${X(0)}" height="${h}" fill="#1a1a1a"/><rect x="${X(duree)}" y="0" width="${E.W - X(duree)}" height="${h}" fill="#1a1a1a"/>`
+    + reperes.map((x) => `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${h}" stroke="#383838"/>`).join("")
+    + [0, duree].map((x) => `<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${h}" stroke="#777"/>`).join("");
+}
+
+function ancre(E, x) { return x <= -8 ? "start" : x >= E.duree + 8 ? "end" : "middle"; }
+
+// Forme d'onde d'un morceau, demandée une seule fois ; null tant qu'elle n'est pas là.
+function onde(id) {
+  if (id in ondes) return ondes[id];
+  const octets = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  ondes[id] = null;
+  api("/api/onde?id=" + id).then((j) => {
+    ondes[id] = {par_temps: j.par_temps, premier: j.premier, a: octets(j.a), l: octets(j.l), m: octets(j.m), h: octets(j.h)};
+    dessinerOndes();
+  }, () => { delete ondes[id]; });              // bande vide, redemandée au prochain dessin
+  return null;
+}
+
+// Mesures du morceau parcourues pendant une mesure de la transition : 1, sauf le sortant d'une transition sans calage.
+const cadence = (t, champ) => champ === "depart" && t.effectif.ratio || 1;
+
+// La loop suivante raccourcit celle-ci sans l'ouvrir : bout à bout, plus courte, sous le temps. Comme « resserre » dans setcode.py.
+const resserre = (l, s) => !!s && s.taille < Math.min(l.taille, 0.25) - 1e-9 && Math.abs(l.a + l.taille * l.n - s.a) < 1e-3;
+
+// La transition découpée en segments de lecture d'un morceau : un par tour de loop, plus ce qui les entoure.
+// « dec » : mesures de la transition que le morceau n'a pas consommées à cet endroit (0 partout sans loop).
+// « r » : cadence du morceau. Sans calage un tour dure « taille / r », et le moteur va au bout de celui en cours.
+function segments(E, loops, d, r = 1) {
+  const s = [], siennes = loops.filter((l) => l.d === d).sort((p, q) => p.a - q.a);
+  let x = -8, dec = 0;
+  siennes.forEach((l, i) => {
+    const tour = l.taille / r, tours = Math.trunc((l.n - 0.5) * r) + 1;
+    const bout = Math.min(l.a + tours * tour, siennes[i + 1] ? siennes[i + 1].a : Infinity);
+    s.push({x0: x, x1: l.a, dec});
+    for (let j = 0; l.a + j * tour < bout - 1e-6; j++) s.push({x0: l.a + j * tour, x1: Math.min(l.a + (j + 1) * tour, bout), dec: dec + j * tour, tenu: j || (i && resserre(siennes[i - 1], l)) ? l.a + tour - dec : null});
+    x = bout;
+    dec += Math.max(0, bout - l.a - (resserre(l, siennes[i + 1]) ? 0 : tour));
+  });
+  s.push({x0: x, x1: E.duree + 8, dec});
+  return s;
+}
+
+const segment = (s, x) => s.findLast((g) => g.x0 <= x) || s[0];
+// Position du morceau (comptée en mesures de la transition) à la mesure x ; pendant les tours répétés, elle
+// reste au bout du premier : un geste qui la suit ne revient jamais en arrière.
+const versMorceau = (s, x) => { const g = segment(s, x); return g.tenu ?? x - g.dec; };
+// L'inverse : mesure de la transition au premier passage sur la position y du morceau.
+const versTransition = (s, y) => y + (s.find((g) => y < g.x1 - g.dec) || s[s.length - 1]).dec;
+
+// Les loops à l'écran : celles du geste en cours, sinon celles de la transition.
+const loopsVues = (t) => (glisse && glisse.liste && glisse.cle === paire(t) ? glisse.liste : t.effectif.loops);
+
+// Une colonne par pixel de l'écran, à la crête des tranches qu'il couvre, teintée comme le RGB de Mixxx :
+// rouge les graves, vert les médiums, bleu les aigus, la plus forte des trois à pleine intensité.
+// La mesure « debut » du morceau tombe sur le 0 de la transition, « r » est sa cadence ; « retour » : la mesure
+// où un entrant accordé reprend sa tonalité (avant elle, la bande est teintée).
+function dessinerOnde(cv, E, m, debut, r, retour, loops, d) {
+  const h = HO, {X, duree, W} = E, ech = devicePixelRatio || 1;
+  const segs = segments(E, loops, d, r);
+  const au = (x) => Math.round(x * ech) / ech;            // colonnes calées sur les pixels de l'écran
+  cv.width = Math.round(W * ech);
+  cv.height = Math.round((h + 15) * ech);
+  const c = cv.getContext("2d");
+  c.scale(ech, ech);
+  const rect = (x0, x1, couleur, y = 0, haut = h) => { c.fillStyle = couleur; c.fillRect(x0, y, x1 - x0, haut); };
+  const trait = (x, alpha) => rect(au(X(x)), au(X(x)) + 1, `rgba(255,255,255,${alpha})`);
+  // Repères de la bande : ceux de la règle, ou ses propres mesures, assez espacées, quand l'échelle diffère.
+  let reperes = E.reperes;
+  if (r !== 1) {
+    const pas = [1, 2, 4, 8, 16, 32].find((p) => p * E.px / r >= 32) || 64;
+    reperes = [];
+    for (const g of segs) for (let j = Math.ceil((g.x0 - g.dec) * r / pas); j * pas < (g.x1 - g.dec) * r || (g === segs[segs.length - 1] && j * pas <= (g.x1 - g.dec) * r); j++) reperes.push(j * pas / r + g.dec);
+  }
+  rect(0, W, "#1a1a1a");
+  const o = onde(m.id);
+  if (o) {
+    const origine = o.par_temps * m.un - o.premier;       // indice de la tranche qui ouvre la mesure 1
+    // Première tranche du pixel physique p, comptée en mesures de la transition puis du morceau.
+    const mesure = (p) => (p / ech - PAD) / E.px - 8;
+    const tranche = (p, dec) => Math.floor(origine + 4 * o.par_temps * (debut + (mesure(p) - dec) * r - 1));
+    const axe = Math.round(h * ech / 2), maxi = (h - 4) * ech / 2;
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);                     // en pixels physiques : aucun jour entre les colonnes
+    for (let p = Math.round(X(-8) * ech); p < Math.round(X(duree + 8) * ech); p++) {
+      const {dec} = segment(segs, mesure(p));
+      const k0 = tranche(p, dec), k1 = Math.min(o.a.length, Math.max(k0 + 1, tranche(p + 1, dec)));
+      let a = 0, l = 0, md = 0, ai = 0;
+      for (let k = Math.max(0, k0); k < k1; k++) {
+        a = Math.max(a, o.a[k]); l = Math.max(l, o.l[k]); md = Math.max(md, o.m[k]); ai = Math.max(ai, o.h[k]);
+      }
+      if (!a) continue;
+      const fort = Math.max(l, md, ai) || 1, demi = Math.max(1, Math.round(a / 255 * maxi));
+      c.fillStyle = `rgb(${[l, md, ai].map((v) => Math.round(v / fort * 255))})`;
+      c.fillRect(p, axe - demi, 1, 2 * demi);
+    }
+    c.restore();
+  }
+  const xRetour = retour && versTransition(segs, retour - debut);
+  if (retour) rect(au(X(Math.max(-8, versTransition(segs, 1 - debut)))), au(Math.min(X(xRetour), W)), "rgba(34,211,238,.18)");
+  for (const l of loops.filter((l) => l.d === d)) {
+    rect(au(X(l.a)), au(X(l.a + l.taille * l.n)), d === "a" ? "rgba(74,138,216,.25)" : "rgba(31,168,124,.25)");
+    for (let j = 0; j <= l.n && l.taille * E.px >= 3; j++) rect(au(X(l.a + j * l.taille)), au(X(l.a + j * l.taille)) + 1, d === "a" ? "#4a8ad8" : "#1fa87c");
+  }
+  segs.forEach((g, i) => {
+    const y1 = debut + (g.x1 - g.dec) * r;
+    for (let n = Math.max(1, Math.ceil(debut + (g.x0 - g.dec) * r)); E.px / r >= 4 && (i === segs.length - 1 ? n <= y1 : n < y1); n++) trait((n - debut) / r + g.dec, .14);
+  });
+  reperes.forEach((x) => trait(x, .3));
+  [0, duree].forEach((x) => trait(x, .8));
+  rect(0, X(0), "rgba(0,0,0,.55)");
+  rect(X(duree), W, "rgba(0,0,0,.55)");
+  reperes.forEach((x) => {
+    const n = Math.round((debut + (x - segment(segs, x).dec) * r) * 100) / 100;
+    if (n < 1 || n > m.mesures) return;
+    c.font = `${x === 0 ? "700 " : ""}11px system-ui, sans-serif`;
+    c.fillStyle = x === 0 ? "#eee" : "#999";
+    c.textAlign = X(x) < 14 ? "left" : X(x) > W - 14 ? "right" : "center";
+    c.fillText(fr(n), X(x), h + 12);
+  });
+  if (retour && xRetour <= duree + 8) {
+    const x = au(X(xRetour)), milieu = borne(x, 12, W - 12);
+    rect(x - 2, x + 2, "#000", 0, h + 15);
+    rect(x - 1, x + 1, "#22d3ee", 0, h + 15);
+    rect(milieu - 12, milieu + 12, "#22d3ee", 0, 13);
+    c.font = "700 10px system-ui, sans-serif";
+    c.fillStyle = "#06282d";
+    c.textAlign = "center";
+    c.fillText("ton", milieu, 10);
+  }
+}
+
+// Mesure de l'entrant où il reprend sa tonalité : celle qu'on glisse, celle réglée, ou là où il en est à la
+// fin de la transition (moins loin s'il a fait une loop).
+function retourVu(t, debut) {
+  if (glisse && glisse.ton && glisse.cle === paire(t)) return glisse.val;
+  const ton = t.effectif && t.effectif.ton;
+  return ton && (ton.fin ? debut + versMorceau(segments(echelle(t), loopsVues(t), "b"), t.effectif.duree) : ton.retour);
+}
+
+// La poignée du retour, sous l'entrant (hors de la zone qui le cale) ; au bord s'il est plus loin.
+function placerMain(E, segs, retour, debut) {
+  const main = $("corps").querySelector(".main-ton");
+  if (!main) return;
+  const x = versTransition(segs, retour - debut);
+  main.textContent = x > E.duree + 8 ? `ton : mesure ${fr(retour)}` : `ton · ${fr(retour)}`;
+  main.style.left = borne(E.X(x) - main.offsetWidth / 2, 0, E.W - main.offsetWidth) + "px";
+}
+
+function dessinerOndes() {
+  const cadres = cur === null ? [] : $("corps").querySelectorAll(".onde");
+  if (!cadres.length) return;
+  const t = D.transitions[cur - 1], E = echelle(t), loops = loopsVues(t);
+  cadres.forEach((cv) => {
+    const d = cv.dataset.d, champ = CALES[d];
+    const debut = glisse && glisse.champ === champ && glisse.cle === paire(t) ? glisse.val : t[champ];
+    const retour = d === "b" ? retourVu(t, debut ?? 1) : null;
+    dessinerOnde(cv, E, M[t[d]], debut ?? 1, cadence(t, champ), retour, loops, d);
+    if (retour) placerMain(E, segments(E, loops, d), retour, debut ?? 1);
+  });
+}
+
+// Ce que la transition fait défiler d'un morceau, une loop n'en consommant qu'un tour : [mesures en tout, [loop, mesures
+// au bout de son premier tour]...]. Le même calcul que « parcours » dans setcode.py ; r : cadence du morceau.
+function parcours(duree, loops, d, r) {
+  const siennes = loops.filter((l) => l.d === d && l.a < duree).sort((p, q) => p.a - q.a), bouts = [];
+  let gagne = 0;
+  siennes.forEach((l, j) => {
+    bouts.push([l, l.a * r - gagne + l.taille]);
+    const tours = Math.trunc((l.n - 0.5) * r) + 1, reste = ((siennes[j + 1] ? siennes[j + 1].a : duree) - l.a) * r;
+    gagne += Math.max(0, Math.min(tours * l.taille, reste) - (resserre(l, siennes[j + 1]) ? 0 : l.taille));
+  });
+  return [duree * r - gagne, bouts];
+}
+
+// Dernière mesure où la transition tient encore dans le morceau (1 au moins), et la loop qui l'impose : Mixxx refuse sans
+// rien dire une loop qui dépasse la fin du fichier (« bout »). Sans durée connue, pas de borne. « suite » : durée ou
+// loops qui vont remplacer celles de la transition.
+function borneMorceau(t, champ, suite = {}) {
+  if (!t.effectif) return {maxi: Infinity};
+  const a = champ === "depart", m = M[a ? t.a : t.b];
+  const [total, bouts] = parcours(suite.duree || t.effectif.duree, suite.loops || loopsVues(t), a ? "a" : "b", cadence(t, champ));
+  let x = m.mesures + 1 - total, loop = null;
+  for (const [l, bout] of bouts) if (m.bout + 0.98 - bout < x) { x = m.bout + 0.98 - bout; loop = l; }
+  return {maxi: Math.max(1, Math.floor(x + 1e-9)), loop};
+}
+
+const limite = (t, champ, suite) => borneMorceau(t, champ, suite).maxi;
+const tenir = (t, champ, v) => Math.max(1, Math.min(v, limite(t, champ)));
+
+function butee(t, champ, v) {
+  const {maxi, loop} = borneMorceau(t, champ);
+  return v < maxi ? "" : `Fin du morceau : ${champ === "depart" ? "départ" : "entrée"} possible jusqu'à la mesure ${maxi} avec ${loop ? `la loop posée à la mesure ${fr(loop.a)}` : "cette durée"}.`;
+}
+
+// Un changement de durée, de loops ou de preset peut faire sortir du morceau : départ et entrée reviennent à la borne,
+// dans le même envoi. Renvoie [champs à envoyer en plus, phrase pour l'écran].
+function ramener(t, suite, avec) {
+  const champs = {}, dits = [];
+  if (t.effectif) for (const [champ, nom] of [["depart", "départ ramené"], ["entree", "entrée ramenée"]]) {
+    const maxi = limite(t, champ, suite);
+    if (t[champ] > maxi) { champs[champ] = maxi; dits.push(`${nom} à la mesure ${maxi}`); }
+  }
+  return [champs, dits.length ? `${maj(dits.join(" et "))} : ${avec}, la transition dépassait la fin du morceau.` : ""];
+}
+
+// Les loops d'un preset à cette durée, comme « fusion » dans setcode.py : la taille reste, la position et les tours suivent.
+const loopsPreset = (preset, duree) => (preset ? preset.loops : []).map((l) => ({...l, a: l.a * duree / preset.duree, n: Math.max(1, Math.round(l.n * duree / preset.duree))}));
+
+const forme = (E, d) => `<canvas class="onde" data-d="${d}" style="width:${E.W}px"></canvas>`;
+
+function courbe(E, k, pts, couleur, points) {
+  const {X, duree} = E;
+  const trait = [[-8, pts[0][1]], ...pts, [duree + 8, pts[pts.length - 1][1]]]
+    .map(([m, v]) => `${X(borne(m, -8, duree + 8))},${Y(k, v)}`).join(" ");
+  return `<svg width="${E.W}" height="${H}">${fond(E, H)}
+    ${k === "filtre" ? `<line x1="0" y1="${Y(k, 0)}" x2="${E.W}" y2="${Y(k, 0)}" stroke="#555" stroke-dasharray="3 3"/>` : ""}
+    <polyline points="${trait}" fill="none" stroke="${couleur}" stroke-width="2.5" stroke-linejoin="round"/>
+    ${points ? pts.map(([m, v]) => `<circle cx="${X(m)}" cy="${Y(k, v)}" r="5" fill="${couleur}" stroke="#141414"/>`).join("") : ""}</svg>`;
+}
+
+/* ---------- loops ---------- */
+
+const TAILLES = [0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4], FRACTIONS = {0.03125: "1/32", 0.0625: "1/16", 0.125: "1/8", 0.25: "1/4", 0.5: "1/2"};
+const EN_TEMPS = {0.03125: " (1/8 de temps)", 0.0625: " (1/4 de temps)", 0.125: " (1/2 temps)", 0.25: " (1 temps)"};
+const nomTaille = (v) => FRACTIONS[v] || fr(v);
+const boutLoop = (l) => l.a + l.taille * l.n;
+const meme = (l, s) => !!s && l.d === s.d && Math.abs(l.a - s.a) < 1e-3;
+const loopChoisie = (t) => (choisie && choisie.cle === paire(t) ? loopsVues(t).find((l) => meme(l, choisie)) : undefined);
+
+// Intervalles libres d'un morceau, la loop « sauf » non comptée : dans le moteur la loop est une bascule, un
+// chevauchement lèverait la première. Bout à bout est permis.
+function libres(t, loops, d, sauf) {
+  const trous = [];
+  let x = 0;
+  for (const l of loops.filter((l) => l.d === d && l !== sauf).sort((p, q) => p.a - q.a)) {
+    if (l.a > x) trous.push([x, l.a]);
+    x = Math.max(x, boutLoop(l));
+  }
+  if (t.effectif.duree > x) trous.push([x, t.effectif.duree]);
+  return trous;
+}
+
+// Mesures libres à partir du début de la loop l, elle comprise.
+const place = (t, loops, l) => (libres(t, loops, l.d, l).find(([g0, g1]) => l.a >= g0 - 1e-3 && l.a < g1) || [0, boutLoop(l)])[1] - l.a;
+
+// Tours à une nouvelle taille : la longueur totale est gardée quand elle tombe juste, dans la place libre.
+function toursPour(t, l, taille) {
+  const total = l.taille * l.n / taille;
+  return Math.min(Number.isInteger(total) ? total : l.n, Math.floor(place(t, t.effectif.loops, l) / taille + 1e-9));
+}
+
+// La poignée des tours : 44 px à droite du bloc choisi, ramenés dans l'écran au bord droit.
+const zonePoignee = (E, l) => Math.min(E.X(boutLoop(l)), E.W - 44);
+
+// Le bloc sous le doigt ; les tout petits gardent une cible de 16 px.
+function blocSous(E, loops, x) {
+  const ecart = (l) => Math.abs(x - E.X((l.a + boutLoop(l)) / 2)) - l.taille * l.n * E.px / 2;
+  return loops.filter((l) => ecart(l) <= Math.max(0, 8 - l.taille * l.n * E.px / 2)).sort((p, q) => ecart(p) - ecart(q))[0];
+}
+
+// Ce qu'on pose à la mesure m : la dernière taille et les derniers tours, réduits à la place libre.
+function poser(t, d, m, pas) {
+  const trou = libres(t, t.effectif.loops, d).find(([g0, g1]) => m >= g0 && m < g1);
+  if (!trou) return null;
+  const a = Math.max(trou[0], Math.floor(m / pas) * pas), reste = trou[1] - a + 1e-9;
+  const taille = derniere.taille <= reste ? derniere.taille : [...TAILLES].reverse().find((v) => v <= reste);
+  return taille ? {d, a, taille, n: Math.min(derniere.n, Math.floor(reste / taille))} : null;
+}
+
+// Pas de la position : la mesure quand elle est étroite à l'écran, sinon la demie.
+const pasLoop = (E) => (E.px < 14 ? 1 : 0.5);
+
+function contenuRangee(E, t, d) {
+  const {X} = E, h = 44, sel = loopChoisie(t), loops = loopsVues(t).filter((l) => l.d === d);
+  const blocs = loops.map((l) => {
+    const large = Math.max(2, l.taille * l.n * E.px - 1);
+    let tours = "";
+    for (let j = 1; j < l.n && l.taille * E.px >= 3; j++) tours += `<line x1="${X(l.a + j * l.taille)}" y1="29" x2="${X(l.a + j * l.taille)}" y2="38" stroke="#141414"/>`;
+    return `<rect x="${X(l.a)}" y="6" width="${large}" height="32" rx="4" fill="var(--${d})"${l === sel ? ' stroke="#fff" stroke-width="2"' : ""}/>${tours}`
+      + (large > 26 ? `<text x="${X(l.a) + large / 2}" y="23" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700">${l.n}x${nomTaille(l.taille)}</text>` : "");
+  }).join("");
+  let poignee = "";
+  if (sel && sel.d === d) {
+    const g = Math.min(X(boutLoop(sel)) + 2, E.W - 24);
+    poignee = `<rect x="${g}" y="6" width="22" height="32" rx="6" fill="#eee" stroke="#141414"/>`
+      + [7, 11, 15].map((x) => `<line x1="${g + x}" y1="17" x2="${g + x}" y2="27" stroke="#141414" stroke-width="1.5"/>`).join("");
+  }
+  return `<svg width="${E.W}" height="${h}">${fond(E, h)}<rect x="0" y="6" width="3" height="32" fill="var(--${d})"/>${blocs}${poignee}`
+    + (loops.length ? "" : `<text x="${E.W / 2}" y="26" text-anchor="middle">${maj(lieu[d])} : toucher ici pour poser une loop</text>`) + "</svg>";
+}
+
+const rangee = (E, t, d) => `<div class="rangee" data-d="${d}">${contenuRangee(E, t, d)}</div>`;
+
+function panneau(t) {
+  const l = loopChoisie(t);
+  if (!l) return "";
+  const loops = t.effectif.loops, preset = t.comme && D.presets[t.comme];
+  const garde = loops.length === 1 && preset && preset.loops.length > 0;
+  const maxi = Math.floor(place(t, loops, l) / l.taille + 1e-9);
+  return `<div class="dessus panneau"><div class="sub">Loop ${l.d === "a" ? "du sortant" : "de l'entrant"} à la mesure ${fr(l.a)} : ${l.n} tour${l.n > 1 ? "s" : ""} de ${nomTaille(l.taille)}${EN_TEMPS[l.taille] || ""}, soit ${fr(l.taille * l.n)} mesure${l.taille * l.n > 1 ? "s" : ""}</div>
+    <div class="puces">${TAILLES.map((v) => `<button data-act="loop-taille" data-v="${v}"${v === l.taille ? ' class="on"' : ""}${toursPour(t, l, v) < 1 ? " disabled" : ""}>${nomTaille(v)}</button>`).join("")}</div>
+    <div class="tours"><button data-act="loop-tours" data-v="-1" aria-label="Un tour de moins"${l.n <= 1 ? " disabled" : ""}>-</button><span>${l.n} tour${l.n > 1 ? "s" : ""}</span><button data-act="loop-tours" data-v="1" aria-label="Un tour de plus"${l.n >= maxi ? " disabled" : ""}>+</button>
+      <button data-act="loop-oter"${garde ? " disabled" : ""}>Retirer</button></div>
+    ${garde ? '<div class="sub">La dernière loop du preset ne peut pas être retirée.</div>' : ""}</div>`;
+}
+
+// Toujours la liste complète : une liste partielle effacerait les autres loops du preset. « sel » reste choisie.
+function envoyerLoops(t, loops, sel) {
+  const [champs, dit] = ramener(t, {loops}, loops.length < t.effectif.loops.length ? "sans cette loop" : "avec ces loops");
+  t.effectif.loops = loops.sort((p, q) => p.a - q.a);
+  choisie = sel ? {cle: paire(t), d: sel.d, a: sel.a} : null;
+  poster(t, {loops: t.effectif.loops, ...champs});
+  if (dit) alerte(dit, true);
+  redessiner();
+}
+
+// La loop choisie remplacée par « neuve » (null : retirée).
+function changerChoisie(t, neuve) {
+  const l = loopChoisie(t);
+  if (!l) return;
+  if (neuve) derniere = {taille: neuve.taille, n: neuve.n};
+  envoyerLoops(t, t.effectif.loops.flatMap((x) => (x !== l ? [x] : neuve ? [neuve] : [])), neuve);
+}
+
+const titre = (classe, texte) => `<div class="titre ${classe}"><i></i>${texte}</div>`;
+const pistesTriees = (t) => [...t.effectif.pistes].sort((p, q) => D.pistes.indexOf(p.k) - D.pistes.indexOf(q.k) || p.d.localeCompare(q.d));
+
+function poignees(E, k, pts) {
+  return pts.map(([m, v]) => `<div class="poignee" style="left:${E.X(m)}px;top:${Y(k, v)}px"></div>`).join("");
+}
+
+const paire = (t) => t.a + "-" + t.b;
+const bornesEcoute = (v, duree) => borne(v, -8, Math.max(-8, Math.floor(duree) - 1));
+const ecouteDe = (t) => bornesEcoute(ecoutes[paire(t)] ?? -2, t.effectif.duree);
+
+function drapeau(E, v) {
+  const x = E.X(v), g = borne(x - 32, 0, E.W - 64);
+  return `<rect x="${g}" y="2" width="64" height="18" rx="5" fill="var(--ec)"/><text class="drapeau" x="${g + 32}" y="15" text-anchor="middle">écoute ${v}</text>`
+    + [[20, 26], [HA - 3, HA]].map(([y1, y2]) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="var(--ec)" stroke-width="2"/>`).join("");
+}
+
+function graphe(t) {
+  const E = echelle(t), a = M[t.a], b = M[t.b], f = t.effectif, ecoute = ecouteDe(t);
+  const axe = `<svg id="axe" width="${E.W}" height="${HA}">` + E.reperes.map((x) =>
+    `<text x="${E.X(x)}" y="${HA - 6}" text-anchor="${ancre(E, x)}"${x === 0 || x === E.duree ? ' class="zero"' : ""}>${fr(x)}</text>`).join("") + drapeau(E, ecoute) + "</svg>";
+  const pistes = pistesTriees(t).map((p) => {
+    const modif = t.pistes.some((q) => q.k === p.k && q.d === p.d);
+    return titre(p.d, `${NOMS_PISTES[p.k]} ${lieu[p.d]}${modif ? " <em>modifiée</em>" : ""}<span></span>`)
+      + `<div class="trace" data-k="${p.k}" data-d="${p.d}">${courbe(E, p.k, p.p, `var(--${p.d})`, true)}${poignees(E, p.k, p.p)}</div>`;
+  }).join("");
+  const tempo = (m) => fr(Math.round(m.bpm * 10) / 10);
+  return `<h3>Calage <span class="sub">glisser une onde · écoute dès la mesure ${ecoute}, toucher la règle</span></h3>
+    ${f.sync === false ? '<div class="sub">Sans calage : chaque morceau garde son tempo.</div>' : ""}
+    ${pasAPas(t, "depart")}
+    <div id="graphe">${axe}
+    ${rangee(E, t, "a")}
+    ${forme(E, "a")}
+    ${forme(E, "b")}
+    ${rangee(E, t, "b")}
+    ${panneau(t)}
+    ${f.ton ? '<div class="rail-ton"><div class="main-ton"></div></div>' : ""}
+    <div class="dessus">${pasAPas(t, "entree")}${blocTon(t, a, b)}</div>
+    ${pistes}
+    ${f.sync === false ? titre("t", `Tempo : ${tempo(a)} puis ${tempo(b)}, sans calage`)
+      : tempo(a) === tempo(b) ? titre("t", `Tempo : ${tempo(a)} pour les deux`)
+      : titre("t", `Tempo : ${tempo(a)} -&gt; ${tempo(b)}`) + `<div>${courbe(E, "tempo", f.tempo, "var(--acc)", false)}</div>`}
+    <div id="repere" style="left:${E.X(ecoute)}px"></div><div id="tete" hidden></div></div>`;
+}
+
+/* ---------- détail ---------- */
+
+function carte(m, d) {
+  return `<div class="morceau ${d}"><b>${esc(m.titre)}</b><span class="sub">${maj(lieu[d])} · ${esc(m.artiste)} · ${fr(Math.round(m.bpm * 10) / 10)} BPM · ${esc([m.ton, m.camelot].filter(Boolean).join(" · ") || "ton inconnu")}</span></div>`;
+}
+
+const bloque = (s, v, maxi) => (s < 0 ? v <= 1 : v >= maxi);
+
+function pasAPas(t, champ) {
+  const v = t[champ], maxi = limite(t, champ), d = champ === "depart" ? "a" : "b";
+  const bouton = (s) => `<button data-act="pas" data-champ="${champ}" data-v="${s}"${bloque(s, v, maxi) ? " disabled" : ""}>${s > 0 ? "+" : ""}${s}</button>`;
+  return `<div class="pas ${d}" data-champ="${champ}">${bouton(-4)}${bouton(-1)}<output><small>${maj(lieu[d])}, mesure</small><b>${v === null ? "?" : fr(v)}</b></output>${bouton(1)}${bouton(4)}</div>
+    <div class="sub butee" data-champ="${champ}">${butee(t, champ, v)}</div>`;
+}
+
+// Pendant qu'on glisse une onde, son pas à pas suit sans redessiner la page.
+function majPas(t, champ, v) {
+  const pas = $("corps").querySelector(`.pas[data-champ="${champ}"]`);
+  pas.querySelector("output b").textContent = fr(v);
+  pas.querySelectorAll("button").forEach((b) => { b.disabled = bloque(Number(b.dataset.v), v, limite(t, champ)); });
+  $("corps").querySelector(`.butee[data-champ="${champ}"]`).textContent = butee(t, champ, v);
+}
+
+function leUn(m, d) {
+  return `<h3>Le 1 ${d === "a" ? "du sortant" : "de l'entrant"} <span class="sub">(vaut pour tout le morceau)</span></h3>
+    <div class="un"><button data-act="un" data-id="${m.id}" data-v="-1">-1 temps</button><span>temps ${m.un + 1} sur 4</span><button data-act="un" data-id="${m.id}" data-v="1">+1 temps</button></div>`;
+}
+
+// Mesures de l'entrant où le retour peut tomber : après son entrée, avant sa fin.
+const bornesRetour = (t) => [Math.floor(t.entree) + 1, M[t.b].mesures];
+
+// En tête de page, une phrase ; le réglage de l'accord est sous le calage.
+function alerteTon(t, a, b) {
+  if (t.ton ? t.accord_ton : t.accord !== false) return "";
+  return `<div class="warn eloigne">Tonalités éloignées (${accords(a, b)}) : ${t.ton ? "accord possible sous le calage" : "éviter un long mélange, préférer loop-cut ou cut"}.</div>`;
+}
+
+// Tonalités : l'entrant peut entrer transposé pour s'accorder au sortant, puis reprendre la sienne à la mesure
+// choisie. Chaque bouton porte dans data-v les champs du réglage qu'il change.
+function blocTon(t, a, b) {
+  const p = t.ton, acc = t.accord_ton;
+  if (!p) return "";
+  const puce = (champs, texte, on, gris) => `<button data-act="ton" data-v='${JSON.stringify(champs)}'${on ? ' class="on"' : ""}${gris ? " disabled" : ""}>${texte}</button>`;
+  const signe = (s) => `${s > 0 ? "+" : ""}${s}`;
+  const demis = (s) => `${signe(s)} demi-ton${Math.abs(s) > 1 ? "s" : ""}`;
+  const options = [...p.options].sort((x, y) => y.meme - x.meme);        // la tonalité du sortant d'abord
+  if (!acc) return `<div class="warn eloigne">Accorder les tonalités`
+    + options.map((o) => puce({s: o.s, retour: null, en: 8}, `Accorder : ${p.de} joué en ${o.vers}, ${o.meme ? "la tonalité du sortant" : "tonalité voisine"} (${demis(o.s)})`, o.meme)).join("")
+    + `<div class="sub">Il entre transposé pour s'accorder au sortant, puis revient à sa tonalité.</div></div>`;
+  const f = t.effectif, s = acc.s ?? f?.ton?.s ?? p.options[0].s, choisie = options.find((o) => o.s === s) || options[0];
+  const reperes = (p.bascule ? [[p.bascule, "Arrivée des basses"]] : [])
+    .concat((p.drops || []).filter((d) => d >= t.entree + 4 && d !== p.bascule).map((d) => [d, "Drop"]));
+  // « Fin de la transition » : la mesure du morceau, que les loops de l'entrant font reculer.
+  const pos = acc.retour ?? retourVu(t, t.entree) ?? p.fin, [mini, maxi] = bornesRetour(t);
+  return `<div class="accorde">Entrant accordé : ${p.de} joué en ${choisie.vers} (${demis(s)}).${Math.abs(s) === 3 ? " À 3 demi-tons, les voix changent nettement." : ""}
+    <div class="sub">Départ en</div>
+    <div class="puces">${options.map((o) => puce({s: o.s}, `${o.vers} (${signe(o.s)})`, o.s === s)).join("")}</div>
+    <div class="sub">Retour à ${p.de}</div>
+    <div class="puces">${puce({retour: null, en: 8}, "Fin de la transition", acc.retour === null)}${reperes.map(([m, nom]) => puce({retour: m, en: 0}, `${nom} · ${fr(m)}`, acc.retour === m)).join("")}</div>
+    ${pos ? `<div class="un">${puce({retour: borne(Math.ceil(pos) - 1, mini, maxi)}, "-", false, pos <= mini)}<span>mesure ${fr(pos)}</span>${puce({retour: borne(Math.floor(pos) + 1, mini, maxi)}, "+", false, pos >= maxi)}</div>` : ""}
+    <div class="sub">Retour</div>
+    <div class="puces">${[0, 4, 8, 16].map((v) => puce({en: v}, v ? `en ${v}` : "d'un coup", acc.en === v)).join("")}</div>
+    <div class="outils"><button data-act="ecouter-retour"${f?.ton ? "" : " disabled"}>Écouter le retour</button><button data-act="ton" data-v="">Ne plus accorder</button></div></div>`;
+}
+
+// Envoie le réglage d'accord (null : plus d'accord) ; la bande le montre sans attendre la réponse.
+function accorder(t, reglage) {
+  t.accord_ton = reglage;
+  if (t.effectif) t.effectif.ton = reglage && (reglage.retour === null || reglage.retour > t.entree)
+    ? {...reglage, retour: reglage.retour ?? t.entree + t.effectif.duree, fin: reglage.retour === null} : null;
+  poster(t, {accorde: reglage});
+  redessiner();
+}
+
+function dessiner() {
+  const t = D.transitions[cur - 1], a = M[t.a], b = M[t.b], f = t.effectif;
+  $("num").textContent = `${t.i} / ${D.transitions.length}`;
+  $("prec").disabled = t.i === 1;
+  $("suiv").disabled = t.i === D.transitions.length;
+  const flous = [["sortant", a], ["entrant", b]].filter(([, m]) => m.surete_un !== null && m.surete_un < 0.4).map(([n]) => n);
+  const absentes = !f ? [] : D.pistes.flatMap((k) => ["a", "b"].map((d) => [k, d])).filter(([k, d]) => !f.pistes.some((p) => p.k === k && p.d === d));
+  const dureePreset = t.comme && D.presets[t.comme] ? D.presets[t.comme].duree : null;
+  const haut = $("corps").scrollTop;
+  if (!loopChoisie(t)) choisie = null;         // retirée ou déplacée par le serveur : rien d'autre ne prend sa place
+  // « Le 1 de la mesure » garde son pli d'un redessin à l'autre ; il s'ouvre seul quand le 1 est peu sûr.
+  const pli = $("corps").querySelector(".le-un");
+  const ouvert = pli && pli.dataset.paire === paire(t) ? pli.open : flous.length > 0;
+  // « Revenir au preset » apparaît au-dessus du graphe : sans rattrapage, il saute sous le doigt et le clic qui
+  // suit l'appui tombe sur la règle.
+  const ancre = dansGraphe && pli?.dataset.paire === paire(t) ? $("graphe")?.getBoundingClientRect().top : undefined;
+  $("corps").innerHTML = `
+    <div class="duo">${carte(a, "a")}${carte(b, "b")}</div>
+    ${t.erreur ? `<div class="erreur">${esc(t.erreur)}</div>` : ""}
+    ${alerteTon(t, a, b)}
+    ${(t.alertes || []).map((x) => `<div class="warn eloigne">${esc(x)}</div>`).join("")}
+    ${flous.length ? `<div class="warn">Le 1 de la mesure est peu sûr : ${flous.join(" et ")}.</div>` : ""}
+    ${t.valide ? '<div class="outils"><button data-act="devalider"><span class="vert">Validée.</span> Retirer la validation</button></div>' : ""}
+    <h3>Preset</h3>
+    <div class="puces">${Object.keys(D.presets).map((n) => `<button data-act="comme" data-v="${n}"${n === t.comme ? ' class="on"' : ""}>${n}</button>`).join("")}</div>
+    <div class="sub" style="margin-top:4px">${esc(t.comme && D.presets[t.comme] ? D.presets[t.comme].description : "Transition sur mesure.")}</div>
+    ${f && retouchee(t) ? '<div class="outils"><button data-act="preset">Revenir au preset</button></div>' : ""}
+    <h3>Durée : <b>${f ? fr(f.duree) + " mesures" : "?"}</b></h3>
+    <div class="puces durees">${[4, 8, 16, 32, 64].map((v) => `<button data-act="duree" data-v="${v}"${t.duree === v ? ' class="on"' : ""}>${v}</button>`).join("")}
+      <button data-act="duree" data-v=""${t.duree === null ? ' class="on"' : ""}>preset${dureePreset ? ` (${fr(dureePreset)})` : ""}</button></div>
+    ${f ? graphe(t) : pasAPas(t, "depart") + pasAPas(t, "entree") + blocTon(t, a, b)}
+    ${f ? `<div class="sub" style="margin-top:8px">Glisser un point pour le déplacer. Double toucher : ajouter ou enlever un point.</div>
+    <div class="outils">
+      <select id="piste"><option value="">Ajouter une piste</option>${absentes.map(([k, d]) => `<option value="${k} ${d}">${NOMS_PISTES[k]} ${lieu[d]}</option>`).join("")}</select></div>` : ""}
+    <details class="le-un" data-paire="${paire(t)}"${ouvert ? " open" : ""}><summary>Le 1 de la mesure</summary>${leUn(a, "a")}${leUn(b, "b")}</details>`;
+  $("corps").scrollTop = haut;
+  if (ancre !== undefined && $("graphe")) $("corps").scrollTop += $("graphe").getBoundingClientRect().top - ancre;
+  $("valider").disabled = envoiValider;
+  dessinerOndes();
+  placerTete();
+}
+
+const auPreset = {pistes: [], loops: [], tempo: null, duree: null};
+const retouchee = (t) => t.pistes.length || t.loops.length || t.tempo;
+
+// Redéfinit une seule piste (pts null : elle revient au preset), les autres redéfinitions restent.
+function redefinir(k, d, pts) {
+  const t = D.transitions[cur - 1];
+  const pistes = t.pistes.filter((p) => !(p.k === k && p.d === d));
+  if (pts) {
+    pistes.push({k, d, p: pts});
+    const p = t.effectif.pistes.find((q) => q.k === k && q.d === d);
+    if (p) p.p = pts; else t.effectif.pistes.push({k, d, p: pts});
+  }
+  poster(t, {pistes});
+  redessiner();
+}
+
+// Sans attendre la réponse du serveur, l'écran et les limites prennent la nouvelle durée : le preset s'étire, ce qui
+// est réglé à la main reste en place.
+function etirer(t, duree, loops) {
+  const f = t.effectif, k = duree / f.duree, suit = (pts) => pts.map(([m, v]) => [m * k, v]);
+  f.pistes = f.pistes.map((p) => (t.pistes.some((q) => q.k === p.k && q.d === p.d) ? p : {...p, p: suit(p.p)}));
+  if (!t.tempo) f.tempo = suit(f.tempo);
+  f.duree = duree;
+  f.loops = loops;
+}
+
+function changerDuree(t, duree) {
+  const champs = {duree}, preset = t.comme && D.presets[t.comme], neuve = duree || (preset && preset.duree), dits = [];
+  // Les loops du preset suivent la durée ; celles de la transition sont à ramener ici : tours réduits, puis retrait.
+  const tours = (l) => Math.min(l.n, Math.floor((neuve - l.a) / l.taille + 1e-9));
+  if (neuve && t.loops.some((l) => tours(l) < l.n)) {
+    champs.loops = t.loops.map((l) => ({...l, n: tours(l)})).filter((l) => l.n >= 1);
+    const otees = t.loops.length - champs.loops.length, s = otees > 1 ? "s" : "";
+    if (t.loops.some((l) => tours(l) >= 1 && tours(l) < l.n)) dits.push(`Tours de loop réduits pour tenir dans les ${fr(neuve)} mesures.`);
+    if (otees) dits.push(`${otees} loop${s} retirée${s}, hors des ${fr(neuve)} mesures${!champs.loops.length && preset && preset.loops.length ? " : celles du preset reviennent" : ""}.`);
+  }
+  if (neuve) {
+    const propres = champs.loops || t.loops, loops = propres.length ? propres : loopsPreset(preset, neuve);
+    const [ramenes, dit] = ramener(t, {duree: neuve, loops}, "avec cette durée");
+    Object.assign(champs, ramenes);
+    if (dit) dits.unshift(dit);
+    if (t.effectif) etirer(t, neuve, loops);
+  }
+  poster(t, champs);
+  if (dits.length) alerte(dits.join(" "), true);
+  redessiner();
+}
+
+// Les retouches s'effacent, la durée reste ; départ et entrée ramenés si les loops du preset ne tiennent plus.
+function revenirAuPreset(t) {
+  const loops = t.effectif ? loopsPreset(D.presets[t.comme], t.effectif.duree) : [];
+  const [ramenes, dit] = ramener(t, {loops}, "avec les loops du preset");
+  poster(t, {pistes: [], loops: [], tempo: null, ...ramenes});
+  if (t.effectif) t.effectif.loops = loops;
+  if (dit) alerte(dit, true);
+}
+
+$("corps").addEventListener("click", (e) => {
+  const axe = e.target.closest("#axe");
+  if (axe) {                                      // un défilement parti de la règle ne déclenche pas de clic
+    const t = D.transitions[cur - 1], E = echelle(t);
+    ecoutes[paire(t)] = bornesEcoute(Math.round((e.clientX - axe.getBoundingClientRect().left - PAD) / E.px - 8), E.duree);
+    return redessiner();
+  }
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const t = D.transitions[cur - 1], v = b.dataset.v;
+  switch (b.dataset.act) {
+    case "comme":
+      if (v === t.comme) return;
+      if (retouchee(t) && !confirm("Changer de preset efface tes retouches.")) return;
+      poster(t, {comme: v, ...auPreset});              // le serveur recale départ et entrée pour ce preset
+      break;
+    case "preset": revenirAuPreset(t); break;   // la durée a sa propre puce « preset »
+    case "pas": {
+      const champ = b.dataset.champ;
+      poster(t, {[champ]: tenir(t, champ, (t[champ] ?? 1) + Number(v))});
+      redessiner();
+      break;
+    }
+    case "duree": changerDuree(t, v === "" ? null : Number(v)); break;
+    case "ton": accorder(t, v ? {...t.accord_ton, ...JSON.parse(v)} : null); break;
+    case "ecouter-retour": ecouter(true); break;
+    case "devalider": poster(t, {valide: false}); break;
+    case "un": decalerUn(Number(b.dataset.id), Number(v)); break;
+    case "loop-taille": {
+      const l = loopChoisie(t), taille = Number(v);
+      if (l && taille !== l.taille) changerChoisie(t, {...l, taille, n: toursPour(t, l, taille)});
+      break;
+    }
+    case "loop-tours": {
+      const l = loopChoisie(t);
+      if (l) changerChoisie(t, {...l, n: l.n + Number(v)});
+      break;
+    }
+    case "loop-oter": changerChoisie(t, null); break;
+  }
+});
+
+$("corps").addEventListener("change", (e) => {
+  if (e.target.id === "piste" && e.target.value) {
+    const [k, d] = e.target.value.split(" "), neutre = k === "filtre" ? 0 : 100;
+    redefinir(k, d, [[0, neutre], [D.transitions[cur - 1].effectif.duree, neutre]]);
+  }
+});
+
+/* ---------- édition des points au doigt ---------- */
+
+function proche(E, g, x, y) {
+  return g.pts.map(([m, v], j) => ({j, d: Math.hypot(E.X(m) - x, Y(g.k, v) - y)})).sort((p, q) => p.d - q.d);
+}
+
+const aimanterM = (m, duree) => borne(Math.round(m * 2) / 2, 0, duree);
+const aimanterV = (k, v) => borne(Math.round(v / 5) * 5, ...bornesValeur(k));
+
+function dessinerTrace(E, g) {
+  g.el.querySelector("svg").outerHTML = courbe(E, g.k, g.pts, `var(--${g.d})`, true);
+  g.el.querySelectorAll(".poignee").forEach((h, j) => {
+    h.style.left = E.X(g.pts[j][0]) + "px";
+    h.style.top = Y(g.k, g.pts[j][1]) + "px";
+  });
+}
+
+function lacher() {
+  if (glisse && (glisse.champ || glisse.ton) && glisse.val !== glisse.orig) aRedessiner = true;   // lâché sans envoi : on revient
+  if (glisse && glisse.liste && glisse.bouge) aRedessiner = true;
+  glisse = null;
+  if (aRedessiner) { aRedessiner = false; redessiner(); }
+}
+
+// Caler au doigt : le contenu suit le doigt, mesure par mesure, la grille de la transition reste fixe.
+function glisserBande(g, dx, dy) {
+  if (!g.bouge) {
+    if (Math.hypot(dx, dy) < 6) return;
+    if (Math.abs(dy) > Math.abs(dx)) return lacher();    // geste vertical : la page défile
+    g.bouge = true;
+  }
+  const t = ouverte();
+  if (!t || paire(t) !== g.cle) return;
+  const val = tenir(t, g.champ, g.orig + Math.round(-dx * cadence(t, g.champ) / echelle(t).px));
+  majPas(t, g.champ, val);
+  if (val === g.val) return;
+  g.val = val;
+  dessinerOndes();
+}
+
+// La poignée du retour suit le doigt, mesure par mesure ; depuis le bord quand le retour est plus loin.
+function glisserMain(g, dx) {
+  if (!g.bouge && Math.abs(dx) < 6) return;
+  g.bouge = true;
+  const t = ouverte();
+  if (!t || paire(t) !== g.cle) return;
+  const E = echelle(t), segs = segments(E, t.effectif.loops, "b"), y = g.depart - t.entree;
+  const val = borne(Math.round(g.depart + versMorceau(segs, versTransition(segs, y) + dx / E.px) - y), ...bornesRetour(t));
+  if (val === g.val) return;
+  g.val = val;
+  dessinerOndes();
+}
+
+// Une loop au doigt : on la déplace, ou sa poignée change le nombre de tours. Rien ne part avant le relâchement.
+function glisserLoop(g, dx, dy) {
+  if (!g.bouge) {
+    if (Math.hypot(dx, dy) < 6) return;
+    if (Math.abs(dy) > Math.abs(dx)) return lacher();    // geste vertical : la page défile
+    g.bouge = true;
+    if (g.val) choisie = {cle: g.cle, d: g.d, a: g.val.a};
+  }
+  const t = ouverte();
+  if (!g.val || !t || paire(t) !== g.cle) return;
+  const E = echelle(t), o = g.orig, l = g.val, autres = g.liste.filter((x) => x !== l);
+  if (g.tours) {
+    const maxi = Math.floor(place(t, g.liste, l) / o.taille + 1e-9);
+    l.n = borne(Math.round(o.n + dx / E.px / o.taille), 1, Math.max(1, maxi));
+  } else {
+    // Au plus près de la position visée, parmi les trous où elle tient : elle peut sauter par-dessus sa voisine.
+    const pas = pasLoop(E), vise = Math.round((o.a + dx / E.px) / pas) * pas, long = o.taille * o.n;
+    const essais = libres(t, autres, g.d).filter(([g0, g1]) => g1 - g0 >= long - 1e-3).map(([g0, g1]) => borne(vise, g0, g1 - long));
+    if (essais.length) l.a = essais.sort((p, q) => Math.abs(p - vise) - Math.abs(q - vise))[0];
+  }
+  choisie = {cle: g.cle, d: g.d, a: l.a};
+  g.el.innerHTML = contenuRangee(E, t, g.d);
+  const champ = g.d === "a" ? "depart" : "entree";
+  majPas(t, champ, t[champ]);                       // la borne suit la loop sous le doigt
+  dessinerOndes();
+}
+
+// Relâchement d'un geste sur une rangée : toucher pose ou choisit, glisser envoie ce qui a changé.
+function lacherLoop(g, t) {
+  if (g.bouge) {
+    const l = g.val, o = g.orig;
+    if (!l || (l.a === o.a && l.n === o.n)) return lacher();
+    glisse = null; aRedessiner = false;
+    const avant = t.effectif.loops.find((x) => meme(x, o));      // la liste a pu être rechargée pendant le geste
+    if (!avant) return redessiner();
+    derniere = {taille: l.taille, n: l.n};
+    return envoyerLoops(t, t.effectif.loops.map((x) => (x === avant ? l : x)), l);
+  }
+  const E = echelle(t);
+  if (g.sous) choisie = choisie && choisie.cle === g.cle && meme(g.sous, choisie) ? null : {cle: g.cle, d: g.d, a: g.sous.a};
+  else if (g.libre) {
+    const m = (g.x - PAD) / E.px - 8, l = poser(t, g.d, m, pasLoop(E));
+    if (l) {
+      glisse = null; aRedessiner = false;
+      return envoyerLoops(t, [...t.effectif.loops, l], l);
+    }
+    if (m < 0 || m > E.duree) choisie = null;
+  }
+  aRedessiner = true;
+  lacher();
+}
+
+$("corps").addEventListener("pointerdown", (e) => dansGraphe = !!e.target.closest("#graphe"), true);
+
+$("corps").addEventListener("pointerdown", (e) => {
+  const el = e.target.closest(".trace, .onde, .main-ton, .rangee");
+  if (!el || !e.isPrimary) return;
+  if (glisse) lacher();                           // relâchement perdu : on ne reste pas coincé
+  const t = D.transitions[cur - 1], {k, d} = el.dataset, r = el.getBoundingClientRect();
+  if (el.classList.contains("main-ton")) {
+    const orig = retourVu(t, t.entree), loin = versMorceau(segments(echelle(t), t.effectif.loops, "b"), t.effectif.duree + 8);
+    glisse = {cle: paire(t), id: e.pointerId, el, ton: true, orig, val: orig, depart: Math.min(orig, t.entree + loin), x0: e.clientX, y0: e.clientY};
+    return;
+  }
+  if (el.classList.contains("rangee")) {
+    // Copie de travail : la transition ne change qu'au relâchement.
+    const E = echelle(t), x = e.clientX - r.left, liste = t.effectif.loops.map((l) => ({...l})), sel = loopChoisie(t);
+    const tours = !!sel && sel.d === d && x >= zonePoignee(E, sel) && x <= zonePoignee(E, sel) + 44;
+    const sous = blocSous(E, liste.filter((l) => l.d === d), x);
+    const val = tours ? liste.find((l) => meme(l, choisie)) : sous;
+    const libre = !tours || x > E.X(boutLoop(sel)) + 24;    // au-delà de la poignée dessinée, c'est la rangée
+    glisse = {cle: paire(t), id: e.pointerId, el, d, x, liste, sous, tours, libre, val, orig: val && {...val}, avant: choisie, x0: e.clientX, y0: e.clientY};
+    return;
+  }
+  if (el.classList.contains("onde")) {
+    const champ = CALES[d], orig = t[champ] ?? 1;
+    glisse = {cle: paire(t), id: e.pointerId, el, champ, orig, val: orig, x0: e.clientX, y0: e.clientY};
+    return;
+  }
+  const pts = t.effectif.pistes.find((p) => p.k === k && p.d === d).p.map((p) => [...p]);
+  glisse = {cle: paire(t), id: e.pointerId, el, k, d, pts, r, x0: e.clientX, y0: e.clientY, j: null, poignee: e.target.classList.contains("poignee")};
+});
+
+window.addEventListener("pointermove", (e) => {
+  const g = glisse;
+  if (!g || e.pointerId !== g.id) return;
+  const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+  if (g.liste) return glisserLoop(g, dx, dy);
+  if (g.champ) return glisserBande(g, dx, dy);
+  if (g.ton) return glisserMain(g, dx);
+  if (!g.bouge && Math.hypot(dx, dy) < 6) return;
+  g.bouge = true;
+  const t = ouverte();
+  if (!g.poignee || !t || paire(t) !== g.cle) return;
+  const E = echelle(t);
+  if (g.j === null) {
+    // Points superposés : le sens du geste dit lequel partir.
+    const c = proche(E, g, g.x0 - g.r.left, g.y0 - g.r.top);
+    const ex = c.filter((p) => p.d - c[0].d < 3).map((p) => p.j).sort((p, q) => p - q);
+    g.j = dx > 0 ? ex[ex.length - 1] : ex[0];
+    g.orig = [...g.pts[g.j]];
+  }
+  // Un axe ne bouge qu'une fois franchement tiré : un geste vertical ne décale pas la mesure.
+  g.ax = g.ax || Math.abs(dx) > 6;
+  g.ay = g.ay || Math.abs(dy) > 6;
+  const [mini, maxi] = bornesValeur(g.k), p = g.pts[g.j];
+  if (g.ax) {
+    const avant = g.j > 0 ? g.pts[g.j - 1][0] : 0, apres = g.j < g.pts.length - 1 ? g.pts[g.j + 1][0] : E.duree;
+    p[0] = borne(aimanterM(g.orig[0] + dx / E.px, E.duree), avant, Math.max(avant, apres));
+  }
+  if (g.ay) p[1] = aimanterV(g.k, g.orig[1] - dy * (maxi - mini) / (H - 12));
+  dessinerTrace(E, g);
+  g.el.previousElementSibling.querySelector("span").textContent = `mesure ${fr(p[0])} · ${fr(p[1])}`;
+});
+
+window.addEventListener("pointerup", (e) => {
+  const g = glisse;
+  if (!g || e.pointerId !== g.id) return;
+  const t = ouverte();
+  if (!t || paire(t) !== g.cle) return lacher();
+  if (g.liste) return lacherLoop(g, t);
+  if (g.champ || g.ton) {                         // un seul envoi, au relâchement
+    if (g.val === g.orig) return lacher();
+    glisse = null; aRedessiner = false;
+    if (g.ton) return accorder(t, {...t.accord_ton, retour: g.val});
+    poster(t, {[g.champ]: g.val});
+    redessiner();
+    return;
+  }
+  if (g.bouge) {
+    tap = null;
+    if (g.j !== null && (g.pts[g.j][0] !== g.orig[0] || g.pts[g.j][1] !== g.orig[1])) { glisse = null; aRedessiner = false; redefinir(g.k, g.d, g.pts); }
+    else lacher();
+    return;
+  }
+  const x = g.x0 - g.r.left, y = g.y0 - g.r.top, now = performance.now();
+  const double = tap && tap.cle === g.cle && tap.k === g.k && tap.d === g.d && now - tap.t < 350 && Math.hypot(tap.x - x, tap.y - y) < 30;
+  tap = double ? null : {cle: g.cle, k: g.k, d: g.d, x, y, t: now};
+  lacher();
+  if (!double) return;
+  const E = echelle(t), c = proche(E, g, x, y)[0];
+  if (c.d <= 18) {
+    g.pts.splice(c.j, 1);
+    redefinir(g.k, g.d, g.pts.length ? g.pts : null);
+  } else {
+    const m = aimanterM((x - PAD) / E.px - 8, E.duree), [mini, maxi] = bornesValeur(g.k);
+    const v = aimanterV(g.k, maxi - (y - 6) / (H - 12) * (maxi - mini));
+    const j = g.pts.findIndex((p) => p[0] > m);
+    g.pts.splice(j < 0 ? g.pts.length : j, 0, [m, v]);
+    redefinir(g.k, g.d, g.pts);
+  }
+});
+
+// Un défilement parti d'une piste annule le pointeur : on ne redessine que si un point avait bougé.
+window.addEventListener("pointercancel", (e) => {
+  if (!glisse || e.pointerId !== glisse.id) return;
+  if (!glisse.champ && !glisse.liste && glisse.j !== null) aRedessiner = true;
+  if (glisse.liste) choisie = glisse.avant;
+  lacher();
+});
+
+/* ---------- écoute ---------- */
+
+const PHASES = {envoi: "Envoi à Mixxx", chargement: "Chargement des morceaux", lecture: "Lecture", transition: "Transition en cours", retour: "Écoute du retour", revenu: "Revenu à sa tonalité", terminee: "Terminée", arrete: "Arrêté"};
+
+function dessinerEtat() {
+  if (!suivi) { $("etat").innerHTML = '<span class="sub">Prêt à écouter.</span>'; return; }
+  const la = retrouver(suivi.cle);
+  const autre = la && la.i !== cur ? ` <span class="sub">(transition ${la.i})</span>` : "";
+  $("etat").innerHTML = (suivi.phase === "erreur" ? `<span class="rouge">${esc(suivi.texte)}</span>` : PHASES[suivi.phase]) + autre;
+}
+
+function placerTete() {
+  const tete = $("tete");
+  if (!tete) return;
+  const t = ouverte();
+  tete.hidden = !(suivi && (suivi.phase === "lecture" || suivi.phase === "transition") && t && suivi.cle === paire(t));
+  if (tete.hidden) return;
+  const E = echelle(t), dedans = suivi.phase === "transition";
+  // Avant le départ le sortant avance à son tempo (et attend au 0) ; ensuite on compte au tempo de l'entrant.
+  let x = suivi.pos + (performance.now() - suivi.depuis) / 1000 * M[dedans ? t.b : t.a].bpm / 240;
+  if (!dedans) x = Math.min(x, Math.max(suivi.pos, 0));
+  tete.style.left = E.X(borne(x, -8, E.duree)) + "px";
+}
+
+function recevoir(s, texte) {
+  if (texte.startsWith("ERREUR")) { s.phase = "erreur"; s.texte = texte.replace(/^ERREUR\s*/, ""); }
+  else if (texte.startsWith("plan") || texte.startsWith("pret")) s.phase = "chargement";
+  else if (texte.startsWith("joue")) { s.phase = "lecture"; s.pos = s.debut; s.depuis = performance.now(); }
+  else if (texte.startsWith("depart")) {          // « horloge » : temps déjà écoulés dans la transition
+    s.phase = "transition"; s.pos = Number((texte.match(/horloge ([\d.]+)/) || [0, 0])[1]) / 4; s.depuis = performance.now();
+  }
+  else if (texte.startsWith("retour")) s.phase = "retour";
+  else if (s.retour && texte.startsWith("ton ")) s.phase = "revenu";   // en écoute normale, la tête continue
+  else if (texte.startsWith("fini")) s.phase = "terminee";
+  else if (texte === "arret") {
+    s.fini = true;
+    if (s.phase === "revenu") s.phase = "terminee";
+    else if (s.phase !== "erreur" && s.phase !== "terminee") s.phase = "arrete";
+  }
+}
+
+async function sonder(s) {
+  if (s !== suivi) return;
+  try {
+    const r = await api("/api/etat?depuis=" + s.n);
+    if (s !== suivi) return;
+    if (r.n < s.n) s.n = 0;                      // serveur relancé
+    else for (const l of r.lignes) { s.n = l.n; s.recu = true; recevoir(s, l.texte); }
+    if (!s.recu && Date.now() - s.lance > 6000) { s.phase = "erreur"; s.texte = "Mixxx ne répond pas. Est-il lancé ?"; }
+    repondu(r.version);
+  } catch (e) { rate(e); }
+  dessinerEtat();
+  placerTete();
+  if (!s.fini) setTimeout(() => sonder(s), 1000);
+}
+
+// retour : seulement le retour de tonalité, l'entrant seul ; sinon la transition, à partir du repère.
+function ecouter(retour) {
+  const t = D.transitions[cur - 1], avant = t.effectif ? -ecouteDe(t) : 2;
+  const s = suivi = {cle: paire(t), n: 0, phase: "envoi", retour};
+  alerte("");
+  dessinerEtat();
+  placerTete();
+  enFile(async () => {
+    if (s !== suivi) return;
+    try {
+      s.n = (await api("/api/etat?depuis=0")).n;       // ne pas rejouer les messages de l'écoute d'avant
+      const r = await api("/api/joue", {...cible(t), ...(retour ? {retour} : {avant})});
+      s.debut = r.debut ?? -avant;                    // une loop peut faire partir plus tôt
+      if (r.i !== retrouver(s.cle)?.i) { await recharger(); redessiner(); }
+    } catch (e) {
+      s.phase = "erreur"; s.texte = e.message; dessinerEtat();
+      if (e.message.includes("n'est plus dans le set")) throw e;      // enFile recharge et suit
+      return;
+    }
+    if (s.annule) await api("/api/stop", {});         // Stop appuyé pendant l'envoi
+    if (s !== suivi) return;
+    s.phase = "chargement"; s.lance = Date.now();
+    dessinerEtat();
+    sonder(s);
+  });
+}
+$("ecouter").onclick = () => ecouter(false);
+
+$("stop").onclick = async () => {
+  if (suivi && suivi.phase === "envoi") { suivi.annule = true; suivi = null; }
+  try {
+    await api("/api/stop", {});
+    if (suivi && suivi.phase !== "erreur") suivi.phase = "arrete";
+    else if (!suivi) suivi = {cle: ouverte() && paire(ouverte()), n: 0, phase: "arrete", fini: true};
+  } catch (e) { alerte(e.message); }
+  dessinerEtat();
+  placerTete();
+};
+
+setInterval(placerTete, 100);
+setInterval(veiller, 5000);
+document.addEventListener("visibilitychange", veiller);
+
+/* ---------- barre et démarrage ---------- */
+
+$("alerte").onclick = () => alerte("");
+$("filtre").onclick = () => {
+  aFaire = !aFaire;
+  localStorage.setItem("setcode.filtre", aFaire ? "1" : "0");
+  dessinerListe();
+  $("lignes").scrollTop = 0;
+};
+$("lignes").onclick = (e) => {
+  const l = e.target.closest(".row");
+  if (l) ouvrir(Number(l.dataset.i));
+};
+$("retour").onclick = () => history.back();
+$("prec").onclick = () => aller(cur - 1);
+$("suiv").onclick = () => aller(cur + 1);
+$("reproposer").onclick = () => {
+  const t = ouverte();
+  if (confirm("Recalculer la proposition automatique ? Les réglages de cette transition seront perdus.")) poster(t, {}, "/api/propose");
+};
+$("valider").onclick = async () => {
+  const t = ouverte();
+  if (t.erreur && !confirm("Cette transition est en erreur. La valider quand même ?")) return;
+  envoiValider = true;                            // un double appui ne valide pas la suivante sans l'avoir vue
+  $("valider").disabled = true;
+  const ok = await poster(t, {valide: true});
+  envoiValider = false;
+  $("valider").disabled = false;
+  if (!ok || !ouverte() || paire(ouverte()) !== paire(t)) return;
+  const T = D.transitions, suivante = [...T.slice(cur), ...T.slice(0, cur - 1)].find((x) => !x.valide);
+  if (suivante) aller(suivante.i); else history.back();
+};
+
+window.addEventListener("popstate", (e) => { if (D) montrer(e.state ? e.state.t : null); });
+let largeur = innerWidth;                        // la barre d'adresse du téléphone change la hauteur seule
+window.addEventListener("resize", () => { if (innerWidth !== largeur) { largeur = innerWidth; redessiner(); } });
+
+history.scrollRestoration = "manual";
+recharger().then(() => {
+  const voulue = Number((history.state && history.state.t) || location.hash.slice(1) || localStorage.getItem("setcode.ouverte"));
+  history.replaceState(null, "", location.pathname);
+  dessinerListe();
+  // Le set a pu être réordonné : la paire qu'on avait sous les yeux l'emporte sur le numéro.
+  const avant = voulue && retrouver(sessionStorage.getItem("setcode.paire")), i = avant ? avant.i : voulue;
+  if (i >= 1 && i <= D.transitions.length) ouvrir(i);
+}).catch((e) => alerte("Chargement impossible : " + e.message));
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+START 1795974555.759627839
+1795974555.766780947 Waiting for data. Press Ctrl+C to end.
+1795974555.768390503 Source  Event                  Ch  Data
+1795974570.002477837  24:0   Note on                 6, note 99, velocity 127
+1795974570.676681462  24:0   Note off                6, note 99
+1795974574.122581776  24:0   Note on                 0, note 63, velocity 127
+1795974574.491451389  24:0   Note on                 6, note 0, velocity 127
+1795974574.813459718  24:0   Note off                6, note 0
+1795974575.385209948  24:0   Note off                0, note 63
+1795974576.808151078  24:0   Note on                 1, note 63, velocity 127
+1795974577.674733205  24:0   Note on                 6, note 0, velocity 127
+1795974577.941958573  24:0   Note off                6, note 0
+1795974578.229672255  24:0   Note off                1, note 63
+1795974581.345906660  24:0   Note on                 6, note 1, velocity 127
+1795974581.811465653  24:0   Note off                6, note 1
+1795974583.424101502  24:0   Note on                 0, note 63, velocity 127
+1795974583.909305700  24:0   Note on                 6, note 9, velocity 127
+1795974584.240263620  24:0   Note off                6, note 9
+1795974584.447023573  24:0   Note off                0, note 63
+1795974584.947992611  24:0   Note on                 1, note 63, velocity 127
+1795974585.459962494  24:0   Note on                 6, note 9, velocity 127
+1795974585.786167567  24:0   Note off                6, note 9
+1795974585.915398993  24:0   Note off                1, note 63
+END 1795974655.779408448

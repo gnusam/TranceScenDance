@@ -1,0 +1,15 @@
+# Set du nouvel an, joué par Mixxx. Tout se compte en mesures.
+#
+# transition "sortant" -> "entrant"
+#   comme <preset>     transition type de presets.mix ; les lignes ci-dessous la complètent ou la remplacent
+#   depart 65          mesure du sortant où l'entrant démarre (c'est le 0 de la transition)
+#   entree 16          mesure de l'entrant à cet instant
+#   duree 32           longueur de la transition
+#   volume|basses|mediums|aigus sortant|entrant  mesure:valeur ...   (0 à 100)
+#   tempo  mesure:valeur ...       0 = tempo du sortant, 100 = tempo de l'entrant
+#   loop sortant|entrant <mesure> <taille en mesures> x<tours>
+
+transition "Cliche" -> "Parade"
+  comme bass-swap
+  depart 65
+  entree 29

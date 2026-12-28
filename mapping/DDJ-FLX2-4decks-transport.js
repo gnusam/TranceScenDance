@@ -7,9 +7,9 @@
 // * Licence : GPL version 2 ou ultérieure.
 // ****************************************************************************
 //
-//  Contrat : CONTRAT.md. Ce fichier n'écrit aucun groupe de deck : tout passe par l'API du core
+//  Ce fichier n'écrit aucun groupe de deck : tout passe par l'API du core
 //  (DDJFLX2.deck, deckNumber, momentary, absolute, watch, led). Handlers : play, cue, cueShift, sync,
-//  syncLong, tempo, jogTurn, jogSearch, jogTouch. Pas de syncShift ni de playShift (CONTRAT.md).
+//  syncLong, tempo, jogTurn, jogSearch, jogTouch. Pas de syncShift ni de playShift.
 
 // Constantes des jogs, reprises du script FLX4.
 DDJFLX2.vinylMode = true;

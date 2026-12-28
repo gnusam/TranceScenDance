@@ -7,12 +7,12 @@
 // * Licence : GPL version 2 ou ultérieure.
 // ****************************************************************************
 //
-//  Contrat : CONTRAT.md (API du core, règles R1 à R5). Table de vérité : controls.toml.
+//  API du core. Table de vérité : controls.toml.
 //  Le groupe XML ne dit que le côté : [Channel1] = platine gauche, [Channel2] = platine
 //  droite. Le deck visé est [Channel1] ou [Channel3] à gauche, [Channel2] ou [Channel4]
 //  à droite, selon side.layer.
 //
-//  Précisions hors contrat (à reporter dans CONTRAT.md si elles sont retenues) :
+//  Précisions hors contrat (non arrêtées) :
 //      * DDJFLX2.sides : les deux objets côté, [gauche, droit].
 //      * side, deck, deckNumber, led, padLed, sideTimer, stopSideTimers acceptent un
 //        objet côté, son index (0 ou 1), "L" ou "R", ou un groupe ; undefined pour [Master].
@@ -69,7 +69,7 @@ DDJFLX2.makeSide = function(index) {
         name: index === 0 ? "L" : "R",
         layer: 0,           // 0 : decks 1 et 2, 1 : decks 3 et 4
         shift: false,
-        padMode: "hotcue",  // supposé au démarrage (CONTRAT.md, R2), non vérifié
+        padMode: "hotcue",  // supposé au démarrage (R2), non vérifié
         held: {},           // momentary : clé -> deck qui a reçu l'appui
         msb: {},            // hires : MSB mémorisés du côté
         timers: {},         // sideTimer : nom -> id de timer

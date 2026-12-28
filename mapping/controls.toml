@@ -1,4 +1,4 @@
-# Table de vérité du mapping DDJ-FLX2 4 decks (perso). Contrat complet : CONTRAT.md.
+# Table de vérité du mapping DDJ-FLX2 4 decks (perso). 
 # Lue par tools/check_mapping.py, tools/build_xml.py et le générateur du XML ; jamais éditée par le XML lui-même.
 #
 # [[control]] : une table par message MIDI entrant. Écrite ici en tableau de tables inline (control = [...]), une ligne
@@ -23,7 +23,7 @@
 #   Un handler gelé qu'aucun contrôle ne porte n'y figure pas (syncShift, playShift) : il n'est pas à écrire.
 #
 # [decisions] : remplie par la micro-tâche 6 (clés toggle, pad_modes, leds, keepalive, sync_long).
-#   Valeurs possibles et pièces : CONTRAT.md, section « Décisions issues des relevés ».
+#   Valeurs possibles et pièces : releves/.
 
 schema = 1
 

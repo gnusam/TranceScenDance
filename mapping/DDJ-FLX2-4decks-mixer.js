@@ -7,7 +7,7 @@
 // * Licence : GPL version 2 ou ultérieure.
 // ****************************************************************************
 //
-//  Contrat : CONTRAT.md. Tout passe par l'API du core : ce fichier ne nomme aucun deck.
+//  Tout passe par l'API du core : ce fichier ne nomme aucun deck.
 //  Hors de ce fichier : crossfader en binding direct du XML ; niveaux master et casque non
 //  branchés (réglage matériel, confirmé par l'auteur).
 

@@ -7,7 +7,7 @@
 // * Licence : GPL version 2 ou ultérieure.
 // ****************************************************************************
 //
-//  Contrat : CONTRAT.md. Handlers : padPressed (entrée unique des 16 plages de pads, répartition
+//  Handlers : padPressed (entrée unique des 16 plages de pads, répartition
 //  par mode) et padModeSelect (shift + sync court puis pad 1 à 4, canal du deck).
 //
 //  Point d'extension (MT14 : loop, sampler, padfx) : remplacer les deux entrées du mode dans

@@ -16,7 +16,7 @@
 #
 # [[pad_range]] : plage de pads développée par le générateur.
 #   side, status, first_midino, count, mode, shift, handler.
-#   La LED d'un pad est à l'adresse de sa note, dans la plage du mode courant du côté (R2, R3 dans CONTRAT.md).
+#   La LED d'un pad est à l'adresse de sa note, dans la plage du mode courant du côté (R2, R3).
 #
 # [handlers] : fichier propriétaire de chaque handler, ex. "DDJFLX2.play" = "transport".
 #   Un handler découvert au relevé y est inscrit par la micro-tâche 6, par personne d'autre.

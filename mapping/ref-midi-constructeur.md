@@ -69,7 +69,7 @@ Pour les lignes de fader et de crossfader avec shift, le PDF ne donne que les me
 
 ## SMART CFX, SMART FADER et MASTER
 
-Le PDF ne donne aucun nom fonctionnel « SMART CFX » : il liste les deux boutons du mixer central avec ces codes. MASTER (libellé du PDF : HEADPHONE CUE (MASTER), figure M5) : `96 63` seul, `96 00` avec shift. SMART FADER (figure F1) : `96 01` seul, `96 09` avec shift. Les quatre messages sont des notes du canal 7 (0-based : 6), et chacun a une LED à la même adresse (`96 63`, `96 00`, `96 01`, `96 09`, valeur 0x7F allumé et 0x00 éteint). Le PDF ne dit pas si la platine allume ces LED d'elle-même ni ce que fait la platine à l'appui : ce point reste à lire dans les relevés MT4 et MT5. Pour la règle R1 de CONTRAT.md, ces codes existent donc bien et se distinguent entre eux ; le caractère « libre et sûr » reste à établir au matériel.
+Le PDF ne donne aucun nom fonctionnel « SMART CFX » : il liste les deux boutons du mixer central avec ces codes. MASTER (libellé du PDF : HEADPHONE CUE (MASTER), figure M5) : `96 63` seul, `96 00` avec shift. SMART FADER (figure F1) : `96 01` seul, `96 09` avec shift. Les quatre messages sont des notes du canal 7 (0-based : 6), et chacun a une LED à la même adresse (`96 63`, `96 00`, `96 01`, `96 09`, valeur 0x7F allumé et 0x00 éteint). Le PDF ne dit pas si la platine allume ces LED d'elle-même ni ce que fait la platine à l'appui : ce point reste à lire dans les relevés MT4 et MT5. Pour la règle R1 du mapping, ces codes existent donc bien et se distinguent entre eux ; le caractère « libre et sûr » reste à établir au matériel.
 
 ## Modes de pads
 

@@ -23,6 +23,7 @@ flowchart TB
 - `mapping/` : mappings Mixxx 4 decks. DDJ-FLX2 : `python3 mapping/tools/install.py --apply` (sans `--apply`, simulation). Launch Control XL : copier ses deux fichiers dans `~/.mixxx/controllers/`.
 - `setcode/` : `Setcode.js` et `Setcode.midi.xml` (script de contrôleur sur le port « Midi Through »), `setcode.py` (compile et joue un set), `serveur.py` (page de réglage et page « Soirée »), `presets.mix` (transitions types), `set.mix.demo` (exemple de set), `grille.py`, `onde.py` et `niveaux.py` (mesure des morceaux), `chercher.py` et `demande.py` (ajout de morceaux), `essais/` (banc sans son).
 - `tools/` : analyse audio, tempos douteux, crates en montée d'énergie.
+- `tools/flux_son.sh` : envoie la sortie principale de Mixxx à un autre PC Linux du réseau local (VBAN, PipeWire), par exemple pour des visuels. Chez qui écoute : `sh tools/flux_son.sh recoit` ; chez qui joue : `sh tools/flux_son.sh envoie ADRESSE`.
 
 ## Setcode
 

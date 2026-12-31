@@ -21,11 +21,17 @@ envoie() {
         stream.props = { node.name = \"flux-son\"  node.autoconnect = false  audio.channels = 2  audio.position = [ FL FR ]  node.description = \"Flux son vers $1\" } }" >/dev/null &
     module=$!
     # L'état de la soirée (morceau en cours, suivant, transition) pour les visuels, s'ils l'écoutent sur le port 8770.
-    while :; do
-        soiree=$(curl -s -m2 http://127.0.0.1:8766/api/soiree) && [ -n "$soiree" ] &&
-            printf '%s' "$soiree" | curl -s -m2 -o /dev/null -H 'Content-Type: application/json' --data-binary @- "http://$1:8770/mixxx" || :
-        sleep 0.3
-    done &
+    # Avec setcode/visuels.py à côté, les drops et les breaks à venir partent avec.
+    visuels="$(dirname "$0")/../setcode/visuels.py"
+    if [ -f "$visuels" ]; then
+        python3 "$visuels" "$1" &
+    else
+        while :; do
+            soiree=$(curl -s -m2 http://127.0.0.1:8766/api/soiree) && [ -n "$soiree" ] &&
+                printf '%s' "$soiree" | curl -s -m2 -o /dev/null -H 'Content-Type: application/json' --data-binary @- "http://$1:8770/mixxx" || :
+            sleep 0.3
+        done &
+    fi
     relais=$!
     trap 'kill $module $relais 2>/dev/null; exit 0' INT TERM EXIT
     etat=""

@@ -11,8 +11,10 @@ if [ "$1" = --un ]; then
     tmp=$2 ; nom=$3 ; d="$tmp/$nom.d" ; mkdir "$d"
     [ -n "$ETATS" ] && etats='^$' || etats='^ *[0-9.]+  etat '
     # Le script est enfermé dans une fonction : le banc peut en refaire un neuf, comme Mixxx quand il le recharge.
-    { printf 'var sc = '; cat "$tmp/$nom.json"; echo ';'; cat "$ici/prelude.js"; echo 'function moteurNeuf() {'
-      sed -e 's/Date\.now()/__now()/g' -e 's/console\.log(/__nolog(/g' "${SCRIPT:-$ici/../Setcode.js}"; echo 'return Setcode; }'; cat "$ici/fin.js"; } > "$d/combo.js"
+    # Le banc entier l'est aussi : un scénario peut en faire tourner un second, témoin du premier.
+    { printf 'var sc = '; cat "$tmp/$nom.json"; echo '; function fauxMixxx(sc) {'; cat "$ici/prelude.js"; echo 'function moteurNeuf() {'
+      sed -e 's/Date\.now()/__now()/g' -e 's/console\.log(/__nolog(/g' "${SCRIPT:-$ici/../Setcode.js}"; echo 'return Setcode; }'; cat "$ici/fin.js"
+      echo '} function run() { return fauxMixxx(sc).run(); }'; } > "$d/combo.js"
     cp "$ici/sim.qml" "$d/"
     (cd "$d" && QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 600 qml6 sim.qml 2>&1) | sed 's/^qml: //' > "$d/brut"
     { echo "== $nom : $(cat "$tmp/$nom.txt")"

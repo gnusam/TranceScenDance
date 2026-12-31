@@ -7,8 +7,10 @@
   setcode.py set [N]          joue le set à la suite à partir de la transition N
   setcode.py stop
 """
-import copy, json, os, pathlib, re, sqlite3, subprocess, sys, unicodedata
+import copy, json, math, os, pathlib, re, sqlite3, subprocess, sys, unicodedata
 from fractions import Fraction
+
+import niveaux
 
 ICI = pathlib.Path(__file__).parent
 SET, PRESETS = ICI / "set.mix", ICI / "presets.mix"
@@ -16,6 +18,9 @@ PORT = "14:0"                      # Midi Through
 PISTES = ("volume", "basses", "mediums", "aigus")
 SENS = {"sortant": "a", "entrant": "b"}
 NOMS = {"a": "sortant", "b": "entrant"}
+SANS_RETOUR = {"ton": "cet enchaînement n'est pas accordé", "bpm": "cet enchaînement n'a pas de retour au BPM"}
+# Einstein mix, « rapport P/Q » : P temps de l'entrant pour Q du sortant. L'octave (2, 1/2) n'en est pas : le Sync la cale déjà.
+RAPPORTS = ((1, 3), (2, 3), (4, 3), (3, 1), (3, 2), (3, 4), (1, 5), (2, 5), (4, 5), (5, 1), (5, 2), (5, 4))
 ENTETE = """# Set du nouvel an, joué par Mixxx. Fichier écrit par la page de réglage ; tout se compte en mesures.
 #
 # morceau "artiste - titre"
@@ -33,6 +38,14 @@ ENTETE = """# Set du nouvel an, joué par Mixxx. Fichier écrit par la page de r
 #                      à sa tonalité à partir de SA mesure M (« fin » : quand la transition se termine), en N
 #                      mesures (0 : d'un coup, par exemple sur un drop). « accorde N » : plus petit décalage,
 #                      retour en N mesures à la fin
+#   rapport 4/3        Einstein mix : 4 temps de l'entrant pour 3 du sortant, sans Sync (1/3 2/3 4/3 3/1 3/2 3/4
+#                      1/5 2/5 4/5 5/1 5/2 5/4). L'entrant part au tempo du sortant x 4/3 ; « bpm retour » ou « tempo »
+#                      le redressent. Les « 1 » se retrouvent toutes les 4 mesures de l'entrant : durée multiple de 4
+#   bpm retour M en N  l'entrant garde le tempo du sortant jusqu'à SA mesure M (« fin » : quand la transition se termine),
+#                      puis retrouve son BPM en N mesures (0 : d'un coup), au plus tard au départ de la transition
+#                      suivante. Le sortant le suit tant qu'il joue. Remplace la courbe « tempo »
+#   gain 4             dB ajoutés à l'entrant quand il arrive sur une intro faible (0 à 9 ; 0 : rien). Sans cette ligne,
+#                      calculé d'après les niveaux mesurés. Le gain redescend tout seul quand le morceau monte
 #   volume|basses|mediums|aigus sortant|entrant  mesure:valeur ...   (0 à 100)
 #   tempo  mesure:valeur ...       0 = tempo du sortant, 100 = tempo de l'entrant
 #   loop sortant|entrant <mesure> <taille en mesures> x<tours>      (1/4 = un temps, 1/32 au plus court)
@@ -58,15 +71,17 @@ def playlist(nom="Nouvel an"):
     db = sqlite3.connect(f"file:{os.path.expanduser('~/.mixxx/mixxxdb.sqlite')}?mode=ro", uri=True)
     grilles = {g["id"]: g for g in json.loads((ICI / "grilles.json").read_text())}
     out = []
-    for pos, tid, artiste, titre, bpm, sr, beats, duree, ton in db.execute(
-            """select p.position, y.id, y.artist, y.title, y.bpm, y.samplerate, y.beats, y.duration, y.key from PlaylistTracks p
-               join Playlists n on n.id=p.playlist_id join library y on y.id=p.track_id where n.name=? order by p.position""", (nom,)):
+    for pos, tid, artiste, titre, bpm, sr, beats, duree, ton, rg, chemin in db.execute(
+            """select p.position, y.id, y.artist, y.title, y.bpm, y.samplerate, y.beats, y.duration, y.key, y.replaygain, f.location from PlaylistTracks p
+               join Playlists n on n.id=p.playlist_id join library y on y.id=p.track_id left join track_locations f on f.id=y.location
+               where n.name=? order by p.position""", (nom,)):
         t0 = premier_temps(beats, sr)
         g = grilles.get(tid)
         # Le « 1 » mesuré dans l'audio, ramené sur la grille de Mixxx (c'est elle qui joue).
         un = round((g["t1"] - t0) * bpm / 60) % 4 if g else 0
         out.append(dict(row=pos - 1, id=tid, titre=titre or "", artiste=artiste or "", cle=f"{artiste or ''} - {titre or ''}",
-                        bpm=bpm, ton=ton or "", t0=t0, un=un, mesures=int((duree - t0) * bpm / 240), g=g))
+                        bpm=bpm, ton=ton or "", t0=t0, un=un, mesures=int((duree - t0) * bpm / 240), g=g,
+                        rg=20 * math.log10(rg) if rg and rg > 0 else None, chemin=chemin or ""))       # rg : ReplayGain en dB, None s'il n'est pas analysé
     if len({m["cle"] for m in out}) != len(out):
         raise Erreur("Deux morceaux de la playlist portent le même artiste et le même titre.")
     return out
@@ -98,8 +113,16 @@ def points(mots, no):
     return pts
 
 
+def rapport_de(texte, ou=""):
+    """« 4/3 » -> (4, 3), s'il est dans la liste : 8/6 n'y est pas."""
+    for p, q in RAPPORTS:
+        if texte == f"{p}/{q}":
+            return p, q
+    raise Erreur(f"{ou}rapport de tempo inconnu : « {texte} »")
+
+
 def vide(**plus):
-    return dict(pistes={}, loops=[], tempo=None, duree=None, sync=None, accorde=None, **plus)
+    return dict(pistes={}, loops=[], tempo=None, duree=None, sync=None, accorde=None, bpm=None, gain=None, **plus)
 
 
 def lire(texte, liste, presets, transitions):
@@ -136,6 +159,12 @@ def lire(texte, liste, presets, transitions):
                 bloc["accorde"] = dict(s=None, retour=None, en=nombre(mots[1], no))
             else:                       # accorde -3 retour 48 en 0
                 bloc["accorde"] = dict(s=int(nombre(mots[1], no)), retour=None if mots[3] == "fin" else nombre(mots[3], no), en=nombre(mots[5], no))
+        elif mots[0] == "rapport" and "a" in bloc and len(mots) == 2:
+            bloc["rapport"] = rapport_de(mots[1], f"ligne {no} : ")
+        elif mots[0] == "teaser" and "a" in bloc and len(mots) == 3:
+            bloc["teaser"] = dict(nom=mots[1], volume=nombre(mots[2], no))
+        elif mots[0] == "bpm" and "a" in bloc and len(mots) == 5 and mots[1] == "retour" and mots[3] == "en":
+            bloc["bpm"] = dict(retour=None if mots[2] == "fin" else nombre(mots[2], no), en=nombre(mots[4], no))
         elif mots[0] == "duree" and len(mots) == 2:
             bloc["duree"] = nombre(mots[1], no)
         elif mots[0] in PISTES and len(mots) > 2 and mots[1] in SENS:
@@ -144,7 +173,9 @@ def lire(texte, liste, presets, transitions):
             bloc["tempo"] = points(mots[1:], no)
         elif mots[0] == "loop" and len(mots) == 5 and mots[1] in SENS and mots[4].startswith("x"):
             bloc["loops"].append(dict(d=SENS[mots[1]], a=nombre(mots[2], no), taille=nombre(mots[3], no), n=int(nombre(mots[4][1:], no))))
-        elif "a" in bloc and mots[0] in ("depart", "entree") and len(mots) == 2:
+        elif mots[0] == "gain" and "a" in bloc and len(mots) == 4 and mots[2] == "tenu":
+            bloc["gain"], bloc["tenu"] = nombre(mots[1], no), nombre(mots[3], no)
+        elif "a" in bloc and mots[0] in ("depart", "entree", "gain") and len(mots) == 2:
             bloc[mots[0]] = nombre(mots[1], no)
         elif "a" in bloc and mots == ["valide"]:
             bloc["valide"] = True
@@ -184,9 +215,40 @@ def fusion(tr, presets):
         if s and (acc["retour"] is None or acc["retour"] > tr["entree"]):
             # retour : mesure de l'entrant où il reprend sa tonalité ; fin = True : là où il en est quand la transition se termine
             ton = dict(s=s, retour=acc["retour"] if acc["retour"] is not None else tr["entree"] + parcours(dict(duree=duree, loops=loops), "b")[0], en=acc["en"], fin=acc["retour"] is None)
+    sync = next((v for v in (tr["sync"], base["sync"]) if v is not None), True)
+    bpm, r = None, tr.get("bpm")
+    if r and sync:                  # sans calage, l'entrant est déjà à son BPM
+        retour = tr["entree"] + parcours(dict(duree=duree, loops=loops), "b")[0] if r["retour"] is None else max(tr["entree"], r["retour"])
+        bpm = dict(retour=retour, en=r["en"], fin=r["retour"] is None)
     return dict(duree=duree, pistes={**base["pistes"], **tr["pistes"]}, loops=loops,
-                tempo=tr["tempo"] or base["tempo"] or [[0, 0], [duree, 100]],
-                sync=next((v for v in (tr["sync"], base["sync"]) if v is not None), True), ton=ton)
+                tempo=tr["tempo"] or base["tempo"] or [[0, 0], [duree, 100]], sync=sync, ton=ton, bpm=bpm,
+                rapport=tr.get("rapport") if sync else None)         # sans calage, la ligne est gardée sans effet
+
+
+def teaser_de(tr, f):
+    """L'extrait d'une ligne « teaser <nom> <volume en %> » : teasers/<nom>.json. Renvoie (sa fiche, pourquoi il ne jouera pas)."""
+    t = tr.get("teaser")
+    if not t:
+        return None, None
+    try:
+        x = json.loads((ICI / "teasers" / f"{t['nom']}.json").read_text())
+        x = dict(titre=x["titre"], mesures=x["mesures"], g=x["g"], cle=x["cle"], de=x["de"], temps=x["temps"], bpm=x["bpm"], t0=x["t0"])
+    except (OSError, ValueError, KeyError) as e:
+        return None, f"fiche de l'extrait illisible ({type(e).__name__})"
+    if f["duree"] != x["mesures"]:
+        return x, f"l'extrait est fait pour une transition de {x['mesures']} mesures"
+    if f["rapport"] or f["sync"] is False or any(l["d"] == "b" for l in f["loops"]):
+        return x, "il lui faut un entrant calé et sans loop"
+    if abs(tempo_cale(tr["a"], tr["b"]) / x["bpm"] - 1) > 0.04:
+        return x, "le tempo est trop loin de celui de l'extrait"
+    return x, None
+
+
+def teaser_compile(tr, f):
+    x, non = teaser_de(tr, f)
+    if not x or non or tr["teaser"]["volume"] <= 0:
+        return {}
+    return {"teaser": dict(g=x["g"], cle=x["cle"], de=x["de"], temps=x["temps"], bpm=x["bpm"], t0=x["t0"], vol=min(200, tr["teaser"]["volume"]))}
 
 
 def resserre(l, suivante):
@@ -243,19 +305,165 @@ def verifier_place(tr, f, d, ratio=1):
                  f"{possible}, ou durée plus courte.")
 
 
-def compiler_un(tr, presets, i):
+def verifier_bpm(tr, f, suivante=None):
+    """L'entrant doit avoir retrouvé son BPM avant la fin de son fichier, et quand la transition suivante part : elle se cale dessus."""
+    fin = f["bpm"]["retour"] + f["bpm"]["en"]
+    if suivante and suivante["depart"] is not None and fin > suivante["depart"] + 1e-6:
+        raise Erreur(f"l'entrant ne retrouve son BPM qu'à sa mesure {fin:g}, après le départ de la transition suivante (mesure {suivante['depart']:g}) : retour au BPM plus tôt ou plus court.")
+    if fin > tr["b"]["mesures"] + 1:
+        raise Erreur(f"l'entrant ne retrouve son BPM qu'à sa mesure {fin:g}, après la fin de son fichier ({tr['b']['mesures']} mesures) : retour au BPM plus tôt ou plus court.")
+
+
+ECART, MONTEE = 3, 9         # dB : ce que l'entrant garde de moins que le sortant, et le plus qu'on ajoute à son gain
+PENTE = 2                    # dB par seconde au plus quand le gain redescend
+TENUE, RETOUR = 32, 16       # mesures : un entrant qui ne monte jamais garde son gain un moment, puis revient sans se faire remarquer
+
+
+def volume_en(f, d, x):
+    """Le volume (0 à 1) du morceau d à la mesure x de la transition ; sans courbe, on suppose le plus fort."""
+    pts = f["pistes"].get(("volume", d)) or [[0, 100]]
+    avant, apres = [p for p in pts if p[0] <= x] or pts[:1], [p for p in pts if p[0] > x] or pts[-1:]
+    p, q = avant[-1], apres[0]
+    return (p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]) if q[0] > p[0] and x > p[0] else p[1]) / 100
+
+
+def monter_gain(tr, f):
+    """Le gain ajouté à un entrant qui arrive sur une intro plus faible que le sortant : None sans mesure, sinon
+    {calcule, joue, prudent, maxi (dB à l'arrivée), points [[mesure de l'entrant, dB]]}. Les points ne font que descendre et finissent
+    à 0 : le gain a baissé quand le morceau monte, et les deux crêtes ajoutées ne saturent pas.
+    Ce plafond (prudent) borne le gain calculé. Il suppose que les crêtes tombent ensemble : à la main, on peut le dépasser
+    jusqu'à maxi, où l'entrant seul ne sature pas."""
+    a, b, entree = tr["a"], tr["b"], tr["entree"]
+    muet = 0            # un entrant gardé à volume 0 (loop-cut) se compare au moment où on l'entend
+    for x, v in f["pistes"].get(("volume", "b")) or []:
+        if v > 0:
+            break
+        muet = x
+    entend = entree + (parcours(dict(duree=muet, loops=f["loops"]), "b")[0] if muet else 0)
+    fin = entree + parcours(f, "b")[0]
+    sort, entre = niveaux.niveau(a, max(1, tr["depart"] - 8), tr["depart"]), niveaux.niveau(b, entend, entend + 8)
+    if sort is None or entre is None:
+        return None
+    ajoute = 10 ** ((niveaux.crete(a, tr["depart"], tr["depart"] + parcours(f, "a", ratio_sortant(a, b, f["sync"], f["rapport"]))[0]) or 0) / 20)
+    decale = any(l["d"] == "b" for l in f["loops"])      # une loop retarde l'entrant : on ne sait plus à quel volume du sortant il se superpose
+    n = math.ceil(fin + TENUE + RETOUR - entree)
+    niveau, plafond, seul = [], [], []
+    for k in range(n):
+        crete, fort = niveaux.crete(b, entree + k, entree + k + 1), niveaux.fort(b, entree + k, entree + k + 1, entend)
+        if crete is None or fort is None:       # après la fin du fichier
+            break
+        va = 0 if k >= fin - entree else 1 if decale else max(volume_en(f, "a", x) for x in (k, k + 0.5, k + 1))
+        vb = 1 if decale or k >= fin - entree else max(volume_en(f, "b", x) for x in (k, k + 0.5, k + 1))
+        reste = min(10 ** (-1 / 20), (1 - va * ajoute) / vb) if vb else 10
+        plafond.append(max(0, 20 * math.log10(reste) - crete) if reste > 0 else 0)
+        seul.append(max(0, -1 - crete))
+        niveau.append(fort)
+    n, debut = len(niveau), int(entend - entree)
+    if n <= debut:
+        return None
+    prudent = min([MONTEE] + plafond[debut:debut + 8])
+    maxi = max(prudent, min([MONTEE] + seul[debut:debut + 8]))
+
+    def redescente(gain, vise, plafond=plafond):
+        """Le gain au début de chaque mesure : l'entrant monté ne dépasse ni le niveau visé, ni le plafond des crêtes."""
+        c = [gain] * debut
+        for k in range(debut, n):
+            fane = (fin + TENUE + RETOUR - entree - k) / RETOUR * gain
+            c.append(max(0, min(c[-1] if c else gain, vise + 1 - niveau[k], plafond[k], fane)))
+        c.append(0)
+        for k in range(n - 1, -1, -1):          # descendre avant le passage fort, pas dessus
+            c[k] = min(c[k], c[k + 1] + PENTE * 240 / b["bpm"])
+        return c
+    calcule = min(prudent, max(0, sort - ECART - entre))
+    courbe = redescente(calcule if calcule >= 1 else 0, max(sort - ECART, entre + calcule))
+    calcule = courbe[debut]
+    if tr.get("gain") is not None:      # réglé à la main : cette valeur à l'arrivée, puis la même redescente
+        gain = max(0, min(maxi, tr["gain"]))
+        courbe = redescente(gain, max(sort - ECART, entre + gain, niveau[debut] + gain), plafond if gain <= round(prudent, 1) else [max(x) for x in zip(plafond, seul)])
+        if tr.get("tenu") is not None and tr["tenu"] < fin - entree - 1 / 4 and gain:      # « tenu M » : ce gain jusqu'à cette mesure de la transition, plus rien à la fin
+            points = [[entree, gain], [entree + tr["tenu"], gain], [fin, 0]]
+            return dict(calcule=round(calcule, 1), joue=round(gain, 1), prudent=round(prudent, 1), maxi=round(maxi, 1), points=points)
+    pts, k = [[entree, courbe[0]]], 0       # le moins de points possible, sans jamais passer au-dessus de la courbe
+    while k < n and courbe[k] > 0:
+        droite = lambda j, x: courbe[k] + (courbe[j] - courbe[k]) * (x - k) / (j - k)
+        k = max(j for j in range(k + 1, n + 1) if j == k + 1 or all(-0.01 <= courbe[x] - droite(j, x) <= 0.7 for x in range(k + 1, j)))
+        pts.append([entree + k, courbe[k]])
+    return dict(calcule=round(calcule, 1), joue=round(courbe[debut], 1), prudent=round(prudent, 1), maxi=round(maxi, 1), points=pts if courbe[0] > 0 else [])
+
+
+gains = {}      # ce dont le calcul dépend -> son résultat : l'écran de la soirée relit tout le set à chaque battement
+
+
+def gain_ou_rien(tr, f):
+    """monter_gain, sans jamais faire échouer la transition : au moindre souci, pas de gain ajouté."""
+    try:
+        cle = repr([(m["id"], m["t0"], m["un"], m["bpm"], m["rg"], niveaux.date(m)) for m in (tr["a"], tr["b"])]
+                   + [tr["depart"], tr["entree"], tr.get("gain"), tr.get("tenu"), f["duree"], f["sync"], f["loops"], [f["pistes"].get(("volume", d)) for d in NOMS]]
+                   + ([f["rapport"]] if f["rapport"] else []))
+        gain = gains.get(cle, False)
+        if gain is False:
+            if len(gains) > 1000:
+                gains.clear()
+            gain = gains[cle] = monter_gain(tr, f)
+        return gain
+    except Exception as e:
+        print(f"gain de {tr['b']['cle']} : {e!r}", file=sys.stderr, flush=True)
+        return None
+
+
+def tempo_cale(a, b, rap=None):
+    """Le tempo de b calé sur a : celui de a, son double ou sa moitié s'ils sont plus proches (« preparerB » dans Setcode.js).
+    rap : (p, q) d'un « rapport », le tempo de a x p/q."""
+    if rap:
+        return a["bpm"] * rap[0] / rap[1]
+    r = b["bpm"] / a["bpm"]
+    return a["bpm"] * (2 if r > 1.42 else 0.5 if r < 0.71 else 1)
+
+
+def ratio_sortant(a, b, sync, rap=None):
+    """Mesures du sortant parcourues par mesure de la transition : q/p avec un « rapport » ; sans calage la durée se compte
+    au tempo de l'entrant ; 1 quand les deux sont calés."""
+    if rap:
+        return rap[1] / rap[0]
+    return a["bpm"] / b["bpm"] if sync is False else 1
+
+
+def rapports_possibles(a, b):
+    """Les « rapport » qui amènent b à 8 % au plus de son BPM, le plus proche d'abord, quatre au plus.
+    de : le BPM d'où il part ; pct : son écart à son BPM, en %."""
+    out = []
+    for p, q in RAPPORTS:
+        de = tempo_cale(a, b, (p, q))
+        pct = 100 * (de / b["bpm"] - 1)
+        if abs(pct) <= 8:
+            out.append(dict(r=f"{p}/{q}", p=p, q=q, de=de, pct=pct))
+    return sorted(out, key=lambda x: abs(x["pct"]))[:4]
+
+
+def prochaine(transitions, i):
+    """La transition qui suit la i-ème, s'il y en a une."""
+    return transitions[i] if i < len(transitions) else None
+
+
+def compiler_un(tr, presets, i, suivante=None):
     f = fusion(tr, presets)
     a, b = tr["a"], tr["b"]
-    # Sans calage, la durée se compte au tempo de l'entrant : le sortant parcourt plus ou moins de mesures.
-    verifier_place(tr, f, "a", a["bpm"] / b["bpm"] if f["sync"] is False else 1)
+    # Sans calage ou avec un rapport, la durée se compte au tempo de l'entrant : le sortant parcourt plus ou moins de mesures.
+    verifier_place(tr, f, "a", ratio_sortant(a, b, f["sync"], f["rapport"]))
     verifier_place(tr, f, "b")
+    if f["bpm"]:
+        verifier_bpm(tr, f, suivante)
     fin = lambda m: {k: m[k] for k in ("row", "titre", "cle", "bpm", "t0")}
     x4 = lambda pts: [[p[0] * 4, p[1]] for p in pts]
     paires = [(l, s) for d in NOMS for l, s in suites(f["loops"], d) if resserre(l, s)]
     tenues, serrees = [id(l) for l, _ in paires], [id(s) for _, s in paires]
+    monte = (gain_ou_rien(tr, f) or {}).get("points")
     return dict(i=i, a=fin(a), b=fin(b), depart=a["un"] + (tr["depart"] - 1) * 4, entree=b["un"] + (tr["entree"] - 1) * 4,
+                **({"gain": [[round(b["un"] + (m - 1) * 4, 2), round(v, 1)] for m, v in monte]} if monte else {}),
                 temps=f["duree"] * 4, sync=f["sync"], pistes=[dict(d=d, k=nom, p=x4(pts)) for (nom, d), pts in f["pistes"].items()],
                 ton=dict(s=f["ton"]["s"], a=b["un"] + (f["ton"]["retour"] - 1) * 4, en=f["ton"]["en"] * 4, fin=f["ton"]["fin"]) if f["ton"] else None,
+                **({"rapport": list(f["rapport"])} if f["rapport"] else {}), **teaser_compile(tr, f),
+                **({"bpm": dict(de=tempo_cale(a, b, f["rapport"]), a=b["un"] + (f["bpm"]["retour"] - 1) * 4, en=f["bpm"]["en"] * 4, fin=f["bpm"]["fin"])} if f["bpm"] else {}),
                 loops=[dict(d=l["d"], a=l["a"] * 4, taille=l["taille"] * 4, n=l["n"], **({"tenue": 1} if id(l) in tenues else {}), **({"serre": 1} if id(l) in serrees else {})) for l in f["loops"]], tempo=x4(f["tempo"]))
 
 
@@ -284,6 +492,15 @@ def ecrire(liste, transitions):
             acc = tr["accorde"]
             lignes.append(f"  accorde {acc['en']:g}" if acc["s"] is None else
                           f"  accorde {acc['s']} retour {'fin' if acc['retour'] is None else format(acc['retour'], 'g')} en {acc['en']:g}")
+        if tr.get("rapport"):
+            lignes.append("  rapport {}/{}".format(*tr["rapport"]))
+        if tr.get("teaser"):
+            lignes.append(f"  teaser {tr['teaser']['nom']} {tr['teaser']['volume']:g}")
+        if tr.get("bpm"):
+            r = tr["bpm"]
+            lignes.append(f"  bpm retour {'fin' if r['retour'] is None else format(r['retour'], 'g')} en {r['en']:g}")
+        if tr["gain"] is not None:
+            lignes.append(f"  gain {tr['gain']:g}" + (f" tenu {tr['tenu']:g}" if tr.get("tenu") is not None else ""))
         for (nom, d), pts in tr["pistes"].items():
             lignes.append(f"  {nom:7} {NOMS[d]:8} {texte_points(pts)}")
         for l in tr["loops"]:
@@ -312,11 +529,11 @@ def camelot(ton):
 
 def demi_tons(a, b):
     """Demi-tons dont transposer le morceau b pour qu'il s'accorde avec a (même numéro Camelot, ou numéro voisin
-    avec la même lettre) : le plus petit décalage, 3 au plus. 0 s'ils s'accordent déjà, None si c'est impossible."""
+    avec la même lettre) : le plus petit décalage, 6 au plus, ce qui suffit toujours. 0 s'ils s'accordent déjà, None si une tonalité est inconnue."""
     ca, cb = camelot(a["ton"]), camelot(b["ton"])
     if not ca or not cb:
         return None
-    for s in (0, -1, 1, -2, 2, -3, 3):
+    for s in (0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6):
         n = (cb[0] - 1 + 7 * s) % 12 + 1          # un demi-ton = 7 crans sur la roue
         if n == ca[0] or (cb[1] == ca[1] and (n - ca[0]) % 12 in (1, 11)):
             return s
@@ -330,7 +547,7 @@ def accords(a, b):
     if not ca or not cb or not demi_tons(a, b):
         return []
     out = []
-    for s in (-1, 1, -2, 2, -3, 3):
+    for s in (-1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6):
         n = (cb[0] - 1 + 7 * s) % 12 + 1
         if n == ca[0] or (cb[1] == ca[1] and (n - ca[0]) % 12 in (1, 11)):
             out.append(dict(s=s, vers=f"{n}{cb[1]}", meme=(n, cb[1]) == ca))
@@ -358,10 +575,10 @@ def proches(ton_a, ton_b):
 
 
 # Durée et pivot (mesure où les basses de l'entrant arrivent) des presets proposés.
-REFERENCE = {"bass-swap": (32, 16), "fondu": (16, 8), "loop-cut": (8, 8), "trois-bandes": (32, 24), "loop-out": (16, 8), "teaser-cut": (8, 8), "cut": (1, 0), "relais": (16, 0)}
+REFERENCE = {"bass-swap": (32, 16), "blend": (16, 8), "loop-cut": (8, 8), "eq-mix": (32, 24), "loop-out": (16, 8), "teaser-cut": (8, 8), "cut": (1, 0), "fade": (16, 0)}
 # Quand tempos et tonalités vont ensemble, les presets tournent pour varier le set.
-CALME = ("bass-swap", "trois-bandes", "bass-swap", "loop-out")
-VIF = ("teaser-cut", "bass-swap", "loop-out", "trois-bandes")
+CALME = ("bass-swap", "eq-mix", "bass-swap", "loop-out")
+VIF = ("teaser-cut", "bass-swap", "loop-out", "eq-mix")
 
 
 def zone_basses(g, seuil):
@@ -394,16 +611,16 @@ def proposer_un(a, b, libre, rang=0, force=None):
     elif abs(r - 1) > 0.08 or not accord:
         # Tempos ou tonalités trop éloignés : pas de mélange calé. La boucle qui se resserre crée une tension
         # qui appelle un entrant au moins aussi vif, avec des basses franches où tomber. Vers un morceau nettement
-        # plus lent, ou quand l'un des deux n'a pas de pulsation nette : relais, le sortant finit pendant que
+        # plus lent, ou quand l'un des deux n'a pas de pulsation nette : fade, le sortant finit pendant que
         # l'entrant commence par son introduction.
         descente = b["bpm"] < 0.8 * a["bpm"]
-        nom = "relais" if flou(a) or flou(b) or descente else "loop-cut"
+        nom = "fade" if flou(a) or flou(b) or descente else "loop-cut"
     elif flou(a) or flou(b):
-        nom = "fondu"
+        nom = "blend"
     else:
         nom = (VIF if max(a["bpm"], b["bpm"]) >= 150 else CALME)[rang % 4]
     duree, pivot = REFERENCE[nom]
-    if nom == "relais" and not accord:
+    if nom == "fade" and not accord:
         duree = 8                      # tonalités éloignées : les deux morceaux se croisent moins longtemps
     # Le pivot (échange des basses ou coupe) tombe là où les basses du sortant s'arrêtent et où celles
     # de l'entrant s'installent. Basses franches d'abord ; si cela coupe trop le morceau, basses légères ;
@@ -417,9 +634,9 @@ def proposer_un(a, b, libre, rang=0, force=None):
         if z and z[1] - pivot >= 0.5 * a["mesures"]:
             fin_a = min(z[1], fin_son)
             break
-    if nom == "relais":
-        # Sans calage, la durée se compte au tempo de l'entrant. Le relais commence quand le sortant retombe
-        # (fin de ses basses) et finit avec lui : s'il lui reste peu de fin, le relais est plus court.
+    if nom == "fade":
+        # Sans calage, la durée se compte au tempo de l'entrant. Le fade commence quand le sortant retombe
+        # (fin de ses basses) et finit avec lui : s'il lui reste peu de fin, le fade est plus court.
         ratio = a["bpm"] / b["bpm"]                 # mesures du sortant parcourues par mesure de l'entrant
         debut = fin_a if fin_a < fin_son else fin_son - duree * ratio
         if fin_son - debut < duree * ratio:
@@ -434,12 +651,12 @@ def proposer_un(a, b, libre, rang=0, force=None):
             depart = a["mesures"] + 1 - duree
             pivot = REFERENCE[nom][1] * duree // REFERENCE[nom][0]
     entree = 1
-    if nom == "relais":
+    if nom == "fade":
         # L'entrant commence par son introduction : sa première mesure où il y a du son.
         gb = b["g"] or {}
         sons = [max(v) for v in zip(gb.get("basses", []), gb.get("mediums", []), gb.get("aigus", []))]
         entree = next((k + 1 for k, v in enumerate(sons) if v >= 0.2), 1)
-    for seuil in () if nom == "relais" else (0.8, 0.55):
+    for seuil in () if nom == "fade" else (0.8, 0.55):
         z = zone_basses(b["g"], seuil)
         if z and 1 <= z[0] - pivot <= max(16, 0.3 * b["mesures"]):
             entree = z[0] - pivot
@@ -449,13 +666,16 @@ def proposer_un(a, b, libre, rang=0, force=None):
         duree=None if duree == REFERENCE[nom][0] else float(duree))
 
 
+def libre_apres(tr, presets):
+    """Mesure de l'entrant à partir de laquelle il joue seul, à son BPM."""
+    fin, r = tr["entree"] + (tr["duree"] or (presets[tr["comme"]]["duree"] if tr["comme"] else 0)), tr.get("bpm")
+    return max(fin, (r["retour"] or fin) + r["en"]) if r else fin
+
+
 def replacer(transitions, presets, i, nom, ancien=None):
     """Après un changement de preset : cale la transition i (à partir de 1) pour le preset nom. Un départ et une
     entrée réglés à la main (autres que ceux proposés pour l'ancien preset) sont gardés si le nouveau y tient."""
-    libre = 1
-    if i > 1:
-        p = transitions[i - 2]
-        libre = p["entree"] + (p["duree"] or (presets[p["comme"]]["duree"] if p["comme"] else 0))
+    libre = libre_apres(transitions[i - 2], presets) if i > 1 else 1
     tr = transitions[i - 1]
     if ancien in REFERENCE:
         vieux = proposer_un(tr["a"], tr["b"], libre, i, force=ancien)
@@ -478,7 +698,7 @@ def proposer(liste, presets, anciens, seul=None, depuis=1):
         tr = gardes.get((a["id"], b["id"])) if i != seul else None
         tr = tr or proposer_un(a, b, libre, i)
         out.append(tr)
-        libre = tr["entree"] + (tr["duree"] or presets[tr["comme"]]["duree"] if tr["comme"] else tr["duree"] or 0)
+        libre = libre_apres(tr, presets)
     return out
 
 
@@ -521,29 +741,30 @@ def jouer(n, avant=8, suite=False):
     plan = []
     for i, tr in choix:
         try:
-            plan.append(compiler_un(tr, presets, i))
+            plan.append(compiler_un(tr, presets, i, prochaine(transitions, i)))
         except Erreur as e:
             raise Erreur(f"transition {i} ({tr['a']['titre']} -> {tr['b']['titre']}) : {e}")
     envoyer(message_plan(plan, liste))
     depuis = 0
     if avant < 0:
         depuis = max(0, min([-avant * 4, plan[0]["temps"] - 4] + [l["a"] for l in plan[0]["loops"]]))
-    # Sans calage, la règle de la page compte au tempo de l'entrant : l'avance se convertit en mesures du sortant.
-    ratio = plan[0]["a"]["bpm"] / plan[0]["b"]["bpm"] if plan[0]["sync"] is False else 1
+    # Sans calage ou avec un rapport, la règle de la page compte au tempo de l'entrant : l'avance se convertit en mesures du sortant.
+    ratio = ratio_sortant(plan[0]["a"], plan[0]["b"], plan[0]["sync"], plan[0].get("rapport"))
     envoyer({"c": "joue", "i": 0, "avant": max(avant, 0) * 4 * ratio, "depuis": depuis, "suite": suite})
     return depuis / 4 if avant < 0 else -avant
 
 
-def jouer_retour(n):
-    """Fait entendre le retour de tonalité de la transition n : l'entrant seul, transposé, 4 mesures avant."""
+def jouer_retour(n, quoi="ton"):
+    """Fait entendre un retour de la transition n (« ton » : de tonalité, « bpm » : au BPM) : l'entrant seul, transposé
+    ou au tempo du sortant, pile sur le retour."""
     liste, presets, transitions = charger()
     if not 1 <= n <= len(transitions):
         raise Erreur(f"pas de transition {n}")
     plan = compiler_un(transitions[n - 1], presets, n)
-    if not plan["ton"]:
-        raise Erreur("cet enchaînement n'est pas accordé")
+    if not plan.get(quoi):
+        raise Erreur(SANS_RETOUR[quoi])
     envoyer(message_plan([plan], liste))
-    envoyer({"c": "retour", "i": 0})
+    envoyer({"c": "retour", "i": 0, **({"quoi": quoi} if quoi != "ton" else {})})
 
 
 def main(args):
@@ -560,7 +781,7 @@ def main(args):
         ecrire(liste, transitions)
     for i, tr in enumerate(transitions, 1):
         try:
-            compiler_un(tr, presets, i)
+            compiler_un(tr, presets, i, prochaine(transitions, i))
             souci = ""
         except Erreur as e:
             souci = f"  ERREUR : {e}"

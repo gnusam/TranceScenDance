@@ -9,7 +9,7 @@ preset bass-swap        # le classique : l'entrant monte sans ses basses, on éc
   aigus  sortant   16:100   28:40
   volume sortant   16:100   24:80   32:0
 
-preset fondu            # fondu simple, pour les morceaux calmes ou sans kick
+preset blend            # fade simple aux tempos calés, pour les morceaux calmes ou sans kick
   duree 16
   volume entrant   0:0      8:100
   basses entrant   0:40     8:100
@@ -37,7 +37,7 @@ preset loop-cut         # le sortant se referme en boucle de plus en plus courte
   loop   sortant   7.5 1/32 x16
   tempo            7.98:0   8:100
 
-preset trois-bandes     # mélange aux EQ : les aigus de l'entrant d'abord, puis ses médiums, les basses en dernier
+preset eq-mix           # mélange aux EQ : les aigus de l'entrant d'abord, puis ses médiums, les basses en dernier
   duree 32
   volume entrant   0:0      4:100
   basses entrant   0:0      23.5:0   24:100
@@ -63,7 +63,7 @@ preset teaser-cut       # 8 mesures où l'entrant se devine sans ses basses, pui
   aigus  sortant   4:100    8:50
   volume sortant   0:100    7.98:100 8:0
 
-preset relais           # passage de relais sans calage : l'entrant commence par son introduction pendant que le sortant s'efface, chacun à son tempo
+preset fade             # fade sans calage : l'entrant commence par son introduction pendant que le sortant s'efface, chacun à son tempo
   duree 16
   sans-sync
   volume entrant   0:0      6:100

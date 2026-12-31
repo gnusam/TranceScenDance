@@ -1,13 +1,29 @@
 # Set du nouvel an, joué par Mixxx. Tout se compte en mesures.
 #
+# morceau "artiste - titre"
+#   un 2               temps de la grille de Mixxx qui porte le 1 de la mesure (0 à 3)
+#
 # transition "sortant" -> "entrant"
-#   comme <preset>     transition type de presets.mix ; les lignes ci-dessous la complètent ou la remplacent
+#   comme <preset>     transition type de presets.mix ; les lignes suivantes la complètent ou la remplacent
 #   depart 65          mesure du sortant où l'entrant démarre (c'est le 0 de la transition)
 #   entree 16          mesure de l'entrant à cet instant
 #   duree 32           longueur de la transition
+#   valide             écoutée et gardée
+#   sans-sync          les deux morceaux ne sont pas calés l'un sur l'autre (coupes, sortant sans pulsation)
+#   accorde S retour M en N
+#                      l'entrant est transposé de S demi-tons pour s'accorder au sortant ; il revient
+#                      à sa tonalité à partir de SA mesure M (« fin » : quand la transition se termine), en N
+#                      mesures (0 : d'un coup, par exemple sur un drop). « accorde N » : plus petit décalage,
+#                      retour en N mesures à la fin
+#   rapport 4/3        4 temps de l'entrant pour 3 du sortant, sans Sync (1/3 2/3 4/3 3/1 3/2 3/4 1/5 2/5 4/5 5/1
+#                      5/2 5/4). L'entrant part au tempo du sortant x 4/3 ; « bpm retour » ou « tempo » le redressent
+#   bpm retour M en N  l'entrant garde le tempo du sortant jusqu'à SA mesure M (« fin » : quand la transition se termine),
+#                      puis retrouve son BPM en N mesures (0 : d'un coup). Remplace la courbe « tempo »
+#   gain 4             dB ajoutés à l'entrant quand il arrive sur une intro faible (0 à 9 ; 0 : rien). Sans cette ligne,
+#                      calculé d'après les niveaux mesurés. Le gain redescend tout seul quand le morceau monte
 #   volume|basses|mediums|aigus sortant|entrant  mesure:valeur ...   (0 à 100)
 #   tempo  mesure:valeur ...       0 = tempo du sortant, 100 = tempo de l'entrant
-#   loop sortant|entrant <mesure> <taille en mesures> x<tours>
+#   loop sortant|entrant <mesure> <taille en mesures> x<tours>      (1/4 = un temps, 1/32 au plus court)
 
 transition "Cliche" -> "Parade"
   comme bass-swap

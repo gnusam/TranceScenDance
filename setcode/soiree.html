@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <title>Soirée</title>
 <style>
-:root{--bg:#141414;--panel:#1f1f1f;--line:#333;--text:#eee;--dim:#999;--acc:#F5A623;--ok:#2f9e62;--bad:#c8463c;--a:#4a8ad8;--b:#1fa87c}
+:root{--bg:#141414;--panel:#1f1f1f;--line:#333;--text:#eee;--dim:#999;--acc:#F5A623;--ok:#2f9e62;--bad:#c8463c;--a:#4a8ad8;--b:#1fa87c;--casque:#a98bff}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:640px;background:var(--bg);color:var(--text);font:17px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 [hidden]{display:none!important}
@@ -16,8 +16,31 @@ button:disabled{opacity:.35}
 button.on{background:var(--acc);border-color:var(--acc);color:#141414}
 button.confirme{border:3px solid #fff}
 header{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
-header b{flex:1;font-size:19px}
-header a{color:var(--dim);min-height:56px;display:flex;align-items:center;padding:0 8px}
+header b{flex:1;font-size:17px;white-space:nowrap}
+#ouvre-demande{width:auto;flex:none;min-height:44px;font-size:16px;padding:0 12px;border-color:var(--acc);color:var(--acc);background:none;white-space:nowrap}
+#demande{position:fixed;inset:0;margin:0 auto;max-width:640px;background:var(--bg);z-index:5;display:flex;flex-direction:column}
+#demande header{min-height:56px}
+#demande header button{width:auto;min-height:44px;font-size:17px}
+#demande .corps{flex:1;overflow:auto;padding:12px}
+#demande input,#demande select{width:100%;min-height:52px;background:#2a2a2a;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit}
+#demande label{display:block;margin:14px 0 6px;font-size:15px;color:var(--dim)}
+#vague{flex:none;display:block;width:100%;height:56px;background:#101010;border-bottom:1px solid var(--line)}
+#vague[hidden]{display:none}
+#durees{flex:none;display:flex;justify-content:space-between;gap:8px;padding:4px 12px;font-size:15px;color:var(--dim);background:#101010;border-bottom:1px solid var(--line);white-space:nowrap}
+#durees[hidden]{display:none}
+#durees b{color:var(--text)}
+.trouve{border-bottom:1px solid var(--line);padding:2px 0}
+.trouve>button{min-height:56px;padding:6px 4px;text-align:left;background:none;border:0;font-weight:400}
+.trouve b,.place b{display:block;font-size:17px;overflow-wrap:anywhere}
+.trouve small,.place small{display:block;font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+.place{min-height:56px;padding:6px 12px;margin-top:8px;text-align:left}
+.place.on small{color:inherit}
+#demande .places select{margin-top:8px}
+#demande-dit{min-height:20px;margin:8px 0 0;font-size:15px}
+.carte{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;margin-top:12px}
+.carte b{display:block;overflow-wrap:anywhere}.carte p{margin:4px 0 0;font-size:15px;color:var(--dim)}.carte p.rouge{color:#ff6b5e}
+.rang{display:flex;gap:8px;margin-top:10px}.rang button{min-height:48px;font-size:16px;padding:0 6px}
+header a{color:var(--dim);min-height:56px;display:flex;align-items:center;padding:0 2px;font-size:15px}
 main{flex:1;min-height:0;display:flex;flex-direction:column}
 .scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 .acc{color:var(--acc)}.rouge{color:#ff6b5e}
@@ -34,13 +57,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .note.rouge{color:#ff6b5e}
 #demarre{height:88px;font-size:19px}
 #reprise{height:60px;font-size:17px}
-#retenir{height:88px;font-size:28px}
-#maintenant{height:68px}
-#lache{height:60px}
-#lache.confirme{font-size:17px}   /* la phrase de confirmation tient dans le bouton */
-#lache+.note{height:48px;white-space:pre-line}   /* place pour la phrase sur la pause, réservée pour que rien ne bouge */
-#coupe{height:58px;width:62%;margin:4px auto 0;background:#3a1f1d;border-color:var(--bad);color:#ff8a80;font-size:18px}
-#coupe.confirme{width:100%;background:var(--bad);border-color:#fff;color:#fff}
 
 #verrou{flex:none;padding:0 12px;border-bottom:1px solid var(--line);text-align:center}
 #verrou p:first-child{margin:8px 0 6px;font-weight:600}
@@ -61,32 +77,58 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .label{margin-top:12px;padding-left:8px;border-left:4px solid var(--a);color:var(--dim);font-size:14px}
 .label.b{border-color:var(--b)}
 .titre{font-weight:700;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#courant{font-size:30px}
-#suivant{font-size:25px}
+#courant{font-size:26px}
+.joue{flex:none;padding:0 12px}
+button small{display:block;margin-top:3px;font-size:13px;font-weight:400;line-height:1.2;opacity:.8}
+.paire{display:flex;gap:8px}.paire+.paire{margin-top:8px}.paire button{flex:1 1 0;min-width:0;padding:4px 6px}
+.grands button{height:84px;font-size:21px}
+.petits button{height:60px;font-size:16px;background:none}
+#coupe{border-color:var(--bad);color:#ff8a80}
+#coupe.confirme{background:var(--bad);border-color:#fff;color:#fff}
+#suite{border-top:1px solid var(--line)}
+#vue{flex:none;padding:2px 12px 6px}
+.bande{position:relative;overflow:hidden;background:#0d0d0d;border-radius:4px}
+.bande canvas{display:block;width:100%;height:100%}
+.bande i{position:absolute;top:0;bottom:0;left:0;width:2px;background:#fff;will-change:transform}
+#piste{height:44px;touch-action:none;cursor:pointer}
+#piste u{position:absolute;top:0;bottom:0;left:0;background:rgba(255,255,255,.3);border-right:3px solid #fff}
+#saut{flex:1;min-height:0;overflow:auto;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
+#saut p{margin:0 0 8px;font-size:14px;line-height:1.25;color:var(--dim)}
+#saut b{display:block;color:var(--text);font-size:20px}
+#saut .paire button{height:58px;font-size:18px}
+#melange{height:72px}
+.temps{display:flex;justify-content:space-between;gap:8px;margin:2px 0 5px;color:var(--dim);font-size:12px;line-height:15px;font-variant-numeric:tabular-nums}
+#prevue{color:var(--acc);font-size:17px;font-weight:700;line-height:22px;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ligne{display:flex;gap:10px;align-items:center;min-height:46px;padding:4px 12px;border-bottom:1px solid #222;color:var(--dim)}
+.ligne .num{flex:none;width:28px;text-align:right;font-size:14px}
+.ligne span:last-child{min-width:0;overflow-wrap:anywhere}
+.ligne i{display:block;font-style:normal;font-size:13px;color:var(--dim)}
+.ligne.prochain{color:var(--text);font-weight:600;background:var(--panel);border-left:4px solid var(--b)}.ligne.prochain i{font-weight:400}
+.ligne em{font-style:normal;font-size:12px;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:6px}
+summary{margin-top:10px;min-height:44px;display:flex;align-items:center;color:var(--dim);text-decoration:underline;cursor:pointer}
 .artiste{color:var(--dim)}
-#suivi{flex:none;max-height:45%;overflow:auto;padding:6px 12px 8px;text-align:center}
-#compte{font-size:31px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+#suivi{flex:none;max-height:45%;overflow:auto;padding:6px 12px 8px}
+#compte{font-size:20px;color:var(--acc);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
 #etats p{margin:6px 0 0;font-weight:600;overflow-wrap:anywhere}
-.perime .titres,.perime #suivi{opacity:.45}
+.perime .joue,.perime #suivi,.perime #suite{opacity:.45}
 /* Bandeau ouvert, la place manque aussi sur un grand écran : les titres se tassent, pas les boutons. */
 #bandeau:not([hidden])~#marche .label{margin-top:4px}
 #bandeau:not([hidden])~#marche #courant{font-size:23px}
-#bandeau:not([hidden])~#marche #suivant{font-size:20px}
 /* Barres du navigateur comprises, un téléphone laisse souvent moins de 780 px : on tasse pour garder titres et compte à rebours. */
 @media (max-height:780px){
   .pied{padding:6px 12px}
   .note{height:18px;font-size:12px;line-height:14px}
-  #demarre,#retenir{height:72px}
-  #maintenant{height:60px}
-  #reprise,#lache,#coupe,#reprise-bandeau{height:56px}
-  #lache+.note{height:42px}
+  #demarre{height:72px}
+  .grands button{height:76px}
+  #mot{height:30px}
+  .petits button{height:56px}
+  #reprise,#reprise-bandeau{height:56px}
   #verrou p:first-child{margin:4px 0;font-size:15px}
   .label{margin-top:4px;font-size:13px}
   #courant{font-size:23px}
-  #suivant{font-size:20px}
   .artiste{font-size:14px}
   #suivi{max-height:58%;padding:4px 12px}
-  #compte{font-size:24px}
+  #compte{font-size:18px}
   #etats{font-size:14px}
   #etats p{margin-top:2px}
   #bandeau{padding-top:4px}
@@ -94,10 +136,68 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   #bandeau-erreur{margin-bottom:4px;font-size:14px}
 }
 @media (max-height:600px){body{height:600px;overflow:visible}}   /* écran couché : on défile, rien n'est rogné */
+
+/* Quatre platines. Le violet dit « au casque », toujours avec le mot. */
+#quatre{flex:none;display:flex;gap:6px;height:52px;padding:3px 8px;border-bottom:1px solid var(--line)}
+#quatre button{height:45px;font-size:13px;line-height:1.1;padding:0 4px}
+#quatre small{margin-top:1px;font-size:11px;line-height:1.1}
+.inter{flex:none;display:flex}
+#quatre .inter button{width:76px;font-size:13px;font-weight:400;background:none;color:var(--dim);border-radius:10px 0 0 10px}
+#quatre .inter button+button{border-radius:0 10px 10px 0;border-left:0}
+#quatre .inter button.on{background:#555;color:var(--text);font-weight:700}
+button.casque{background:none;border-color:var(--casque);color:var(--casque)}
+button.casque.plein{background:var(--casque);color:#141414}
+button.salle{background:var(--acc);border-color:var(--acc);color:#141414}
+#quatre button:not([hidden]),header button.salle{flex:1}
+#quatre .inter button{flex:none}
+.panneau{position:fixed;inset:0;margin:0 auto;max-width:640px;background:var(--bg);z-index:6;display:flex;flex-direction:column}
+.panneau header{height:56px}
+.panneau header b.casque{color:var(--casque);font-size:19px}
+.panneau header button{width:auto;min-height:44px;font-size:17px}
+.panneau .corps{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 8px}
+.panneau select,#x-cherche{width:100%;min-height:46px;margin-top:6px;background:#2a2a2a;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit}
+.panneau .bande{height:30px;margin-top:2px}
+.une-ligne{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#c-salle{flex:none;height:46px;padding:4px 12px;border-bottom:1px solid var(--line);font-size:15px;line-height:18px;font-variant-numeric:tabular-nums}
+#c-salle b,#c-salle span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#c-salle span{color:var(--acc)}
+.choix{display:flex;gap:6px;align-items:center}
+.choix button{flex:1;min-width:0;height:44px;font-size:16px;padding:0 4px}
+.choix>span{flex:1.3;text-align:center;font-size:14px;color:var(--dim)}
+.choix button.choisi{background:#555;border:2px solid var(--text)}
+.corps .label{margin-top:4px}
+.reg{display:flex;gap:6px;align-items:center;margin-top:5px}
+.reg button{flex:none;width:50px;height:44px;font-size:18px;padding:0}
+.reg div{flex:1;min-width:0;text-align:center;line-height:1.15}
+.reg small{display:block;font-size:12px;color:var(--dim)}
+.reg b{font-size:17px;white-space:nowrap}
+.dit{height:36px;margin:0 0 4px;overflow:auto;font-size:14px;line-height:18px;text-align:center;overflow-wrap:anywhere}
+.dit span{display:block}
+.dit .casque{color:var(--casque)}
+.dit .dim{color:var(--dim);font-size:13px}
+.grand{height:52px;font-size:19px}
+.panneau .pied .paire{margin-top:6px}
+.panneau .pied .paire button{height:44px;font-size:16px}
+#x-liste button{display:block;width:100%;min-height:52px;margin-top:6px;padding:4px 12px;text-align:left;font-size:15px}
+.x-titre{display:flex;gap:8px;align-items:center}
+.x-titre div{flex:1;min-width:0}
+.x-titre b,.x-titre small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-titre small{color:var(--dim)}
+.x-titre button{flex:none;width:auto;height:44px;font-size:15px;padding:0 14px}
+#x-onde{height:64px;cursor:pointer;touch-action:manipulation}
+#x-basses{width:100%;height:44px;margin-top:5px;font-size:16px}
+#x-envoie{width:100%;margin-top:6px}
+#x-ecoute{width:100%}
 </style>
 </head>
 <body>
-<header><b id="entete">Soirée</b><a href="/">Réglage</a></header>
+<header><b id="entete">Soirée</b><button id="ouvre-demande" hidden>+ Ajouter un morceau</button><a href="/">Réglage</a></header>
+<div id="quatre" hidden>
+  <div class="inter"><button data-q="mode" data-v="2">2 platines</button><button data-q="mode" data-v="4">4 platines</button></div>
+  <button id="q-casque" class="casque" data-q="casque"></button>
+  <button id="q-extrait" class="casque" data-q="extrait"></button>
+  <button class="salle" data-q="stop" hidden></button>
+</div>
 <div id="bandeau" hidden>
   <p id="bandeau-texte"></p>
   <button id="reprise-bandeau">Reprendre le set</button><p class="note"></p>
@@ -118,19 +218,84 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 </main>
 
 <main id="marche" hidden>
-  <div class="scroll titres">
-    <div class="label">En cours</div><div id="courant" class="titre"></div><div id="courant-artiste" class="artiste"></div>
-    <div class="label b">Ensuite</div><div id="suivant" class="titre"></div><div id="suivant-artiste" class="artiste"></div>
+  <svg id="vague" viewBox="0 0 600 60" preserveAspectRatio="none" role="img" aria-label="Intensité de la soirée" hidden></svg>
+  <div id="durees" hidden></div>
+  <div class="joue">
+    <div class="label">En ce moment</div><div id="courant" class="titre"></div><div id="courant-artiste" class="artiste"></div>
   </div>
   <div id="suivi"><div id="compte"></div><div id="etats"></div></div>
+  <div id="vue" hidden>
+    <div class="bande" id="piste"><canvas></canvas><u hidden></u><i></i></div>
+    <div class="temps"><span id="ecoule"></span><span id="total"></span></div>
+    <div id="prevue"></div>
+    <div class="bande" id="melange"><canvas></canvas><i></i></div>
+  </div>
+  <div id="saut" hidden>
+    <p id="saut-dit" role="status"></p>
+    <div class="paire"><button id="saut-non">Annuler</button><button id="saut-oui" class="on">Oui, sauter</button></div>
+  </div>
+  <div class="scroll" id="suite"></div>
   <div class="pied">
-    <button id="retenir">Retenir</button><p class="note"></p>
-    <button id="maintenant">Enchaîner maintenant</button><p class="note"></p>
-    <button id="lache">Lâcher la main</button><p class="note"></p>
-    <button id="coupe">Tout couper</button><p class="note"></p>
+    <p id="mot" class="note" role="status"></p>
+    <div class="paire grands"><button id="retenir"></button><button id="maintenant"></button></div>
+    <div class="paire petits"><button id="lache"></button><button id="coupe"></button></div>
   </div>
 </main>
 
+<section id="demande" hidden>
+  <header><b>Ajouter un morceau</b><button class="salle" data-q="stop" hidden></button><button data-d="ferme">Fermer</button></header>
+  <div class="corps">
+    <label for="lien">Cherche un morceau, ou colle un lien YouTube</label>
+    <input id="lien" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Artiste, titre, ou lien">
+    <p id="demande-dit" role="status"></p>
+    <div id="resultats"></div>
+    <div id="cartes"></div>
+  </div>
+</section>
+
+<section id="casque" class="panneau" hidden>
+  <header><b class="casque">Au casque</b><button class="salle" data-q="stop" hidden></button><button data-q="ferme">Fermer</button></header>
+  <div id="c-salle"></div>
+  <div class="corps">
+    <div class="choix" id="c-voisines"><button data-q="voisine" data-v="-1">Avant</button><span></span><button data-q="voisine" data-v="1">Après</button></div>
+    <div class="choix" id="c-onglets"><button data-q="onglet" data-v="entree"></button><button data-q="onglet" data-v="sortie"></button></div>
+    <div class="label une-ligne" id="c-a"></div><div class="bande" id="c-onde-a"><canvas></canvas></div>
+    <div class="label b une-ligne" id="c-b"></div><div class="bande" id="c-onde-b"><canvas></canvas></div>
+    <div class="reg" data-k="depart"><button data-q="pas" data-v="-4">−4</button><button data-q="pas" data-v="-1">−1</button><div><small>Départ</small><b></b></div><button data-q="pas" data-v="1">+1</button><button data-q="pas" data-v="4">+4</button></div>
+    <div class="reg" data-k="entree"><button data-q="pas" data-v="-4">−4</button><button data-q="pas" data-v="-1">−1</button><div><small>Entrée</small><b></b></div><button data-q="pas" data-v="1">+1</button><button data-q="pas" data-v="4">+4</button></div>
+    <div class="reg" data-k="duree"><button data-q="pas" data-v="-4">−4</button><button data-q="pas" data-v="-1">−1</button><div><small>Durée</small><b></b></div><button data-q="pas" data-v="1">+1</button><button data-q="pas" data-v="4">+4</button></div>
+    <select id="c-comme" aria-label="Type de transition"></select>  </div>
+  <div class="pied">
+    <p class="dit" id="c-dit" role="status"></p>
+    <button id="c-ecoute" class="casque plein grand" data-q="essai"></button>
+    <div class="paire"><button id="c-annule" data-q="annule">Annuler</button><button id="c-garde" data-q="garde">Garder dans le set</button></div>
+  </div>
+</section>
+
+<section id="extrait" class="panneau" hidden>
+  <header><b class="casque">Glisser un extrait</b><button class="salle" data-q="stop" hidden></button><button data-q="ferme">Fermer</button></header>
+  <div class="corps">
+    <div id="x-choix">
+      <input id="x-cherche" type="search" placeholder="Chercher un morceau du set" aria-label="Chercher un morceau du set" autocomplete="off">
+      <div id="x-liste"></div>
+    </div>
+    <div id="x-passage">
+      <div class="x-titre"><div><b id="x-titre"></b><small id="x-artiste"></small></div><button data-q="x-changer">Changer</button></div>
+      <div class="label">Touche le passage à jouer</div>
+      <div class="bande" id="x-onde"><canvas></canvas></div>
+      <div class="reg"><button data-q="x-pas" data-v="-4">−4</button><button data-q="x-pas" data-v="-1">−1</button><div><small id="x-temps"></small><b id="x-mesure"></b></div><button data-q="x-pas" data-v="1">+1</button><button data-q="x-pas" data-v="4">+4</button></div>
+      <div class="label">Longueur, en mesures</div>
+      <div class="choix" id="x-longueur"><button data-q="x-longueur" data-v="4">4</button><button data-q="x-longueur" data-v="8">8</button><button data-q="x-longueur" data-v="16">16</button><button data-q="x-longueur" data-v="32">32</button></div>
+      <div class="reg"><button data-q="x-volume" data-v="-10">−</button><div><small>Volume</small><b id="x-volume"></b></div><button data-q="x-volume" data-v="10">+</button></div>
+      <button id="x-basses" data-q="x-basses"></button>
+    </div>
+  </div>
+  <div class="pied">
+    <p class="dit" id="x-dit" role="status"></p>
+    <button id="x-ecoute" class="casque plein grand" data-q="x-casque"></button>
+    <button id="x-envoie" class="salle grand" data-q="x-salle"></button>
+  </div>
+</section>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -139,17 +304,27 @@ const DELAI = 600, ECHEANCE = 4000;          // entre deux touchers qui comptent
 // Ce que dit un bouton à chaque toucher qui le rapproche de l'action ; sans entrée ici, un seul toucher suffit.
 const CONFIRMATIONS = {
   demarre: ["Toucher encore pour démarrer le set"],
-  maintenant: ["Toucher encore pour enchaîner"],
-  lache: ["Toucher encore pour lâcher la main"],
-  coupe: ["Coupe le son. Toucher encore", "Vraiment couper le son ?"],
+  maintenant: ["Toucher encore"],
+  lache: ["Toucher encore"],
+  coupe: ["Toucher encore", "Vraiment couper ?"],
   reprise: ["Toucher encore pour reprendre le set"],     // « reprise-bandeau », plan perdu, reste à un toucher
   ouvre: ["Toucher encore pour rouvrir les écoutes"],
 };
 const AIDES = {
-  lache: "La musique continue, tu mixes à la platine\nPour mettre la musique en pause, lâche d'abord la main : sinon le set relance la lecture au bout de 2 secondes.",
-  coupe: "Coupe le son",
+  maintenant: "Passe au morceau suivant tout de suite",
+  lache: "L'automatique s'arrête, la musique continue, tu mixes aux platines",
+  coupe: "Plus de musique du tout",
   reprise: "Le set reprend la main sur les platines",
   ouvre: "Une écoute de réglage coupe la musique en cours",
+};
+
+// La ligne sous le nom d'un bouton : ce qu'il fait, sans avoir à le toucher.
+const SOUS = {
+  retiens: "Ce morceau tourne en boucle",
+  reprends: "Laisse passer au suivant",
+  maintenant: "Tout de suite",
+  lache: "Arrête l'automatique",
+  coupe: "Silence total",
 };
 
 let D = null, recu = 0;                      // dernier état du serveur, et quand
@@ -201,7 +376,8 @@ async function envoyer(id, corps) {
   try {
     adopter(await api("/api/soiree", corps));
     // Mixxx ne confirme qu'au battement suivant : le bouton le dit, le temps que l'état le montre.
-    const fait = {retiens: () => D.retenu, reprends: () => !D.retenu && !chargementRate(),maintenant: () => D.phase !== "attente"}[corps.action];
+    const fait = {retiens: () => D.retenu, reprends: () => !D.retenu && !chargementRate(),maintenant: () => D.phase !== "attente",
+      saute: () => D.phase !== "attente" || `${D.transition} ${D.courant?.id} ${D.suivant?.id}` !== corps.cle || (ouSuisJe !== null && ouSuisJe > corps.temps - 6)}[corps.action];
     if (fait) envois[id] = {fait, fin: Date.now() + 6000};
   } catch (e) {
     notes[id] = {texte: e.message, fin: Date.now() + 15000};
@@ -217,26 +393,34 @@ const chargementRate = () => !!D.erreur && !D.pret && !D.erreur.startsWith("REFU
 const reste = () => (D.dans === null ? null : Math.max(0, Math.ceil(D.dans - (Date.now() - recu) / 1000)));
 const deux = (n) => String(n).padStart(2, "0");
 
+const nomTransition = () => D.preset || "Transition";
+
 function compte() {
   const s = reste();
   if (D.phase === "chargement") return "Chargement du premier morceau";
   if (D.phase === "fin") return "Dernier morceau";
-  if (D.phase === "transition") return s === null ? "Transition en cours" : `Transition en cours, encore\u00a0${Math.floor(s / 60)}:${deux(s % 60)}`;
+  if (D.phase === "transition") return s === null ? nomTransition() : `${nomTransition()}, encore\u00a0${Math.floor(s / 60)}:${deux(s % 60)}`;
   if (D.phase !== "attente") return "Démarrage du set";
-  if (D.boucle) return D.retenu ? "Transition retenue" : "Transition imminente";
+  if (D.boucle) return D.retenu ? "En boucle sur ce morceau" : "Le suivant arrive";
   if (s === null) return "En attente";
-  return `Transition dans ${s < 60 ? `${s}\u00a0s` : `${Math.floor(s / 60)}\u00a0min\u00a0${deux(s % 60)}`}`;
+  return `Morceau suivant dans ${s < 60 ? `${s}\u00a0s` : `${Math.floor(s / 60)}\u00a0min\u00a0${deux(s % 60)}`}`;
 }
 
 function etats() {
   const l = [];
   if (D.erreur) l.push(["rouge", D.erreur]);
+  if (erreurQuatre()) l.push(["rouge", erreurQuatre()]);
   if (chargementRate()) l.push(["rouge", "Relâcher relance le chargement"]);
-  if (D.boucle) l.push(["acc", D.retenu ? "En boucle : la transition partira dès que tu relâches"
-    : D.pret ? "Relâché : la transition part au début de la boucle" : "En boucle : la transition partira dès que l'entrant est chargé"]);
-  else if (D.retenu) l.push(["acc", "Retenu : le sortant bouclera au point de transition"]);
-  if (D.phase === "attente" && !D.pret && reste() !== null && reste() < 30) l.push(["acc", "L'entrant n'est pas encore chargé"]);
+  if (D.boucle) l.push(["acc", D.retenu ? "Touche « Relâcher » pour passer au suivant"
+    : D.pret ? "Le suivant part au début de la boucle" : "En boucle, le temps de charger le suivant"]);
+  else if (D.retenu) l.push(["acc", "Retenu : à la fin du compte, ce morceau tournera en boucle"]);
+  if (D.phase === "attente" && !D.pret && reste() !== null && reste() < 30) l.push(["acc", "Le morceau suivant n'est pas encore chargé"]);
   return l.map(([c, t]) => `<p class="${c}">${esc(t)}</p>`).join("");
+}
+
+function ecrire(note, dit, erreur) {
+  if (note.textContent !== dit) note.textContent = dit;
+  note.classList.toggle("rouge", !!erreur);
 }
 
 // Libellé, disponibilité et note d'un bouton. La confirmation tombe si le bouton n'est plus disponible.
@@ -250,17 +434,19 @@ function bouton(id, texte, action, gris) {
   if (confirme?.id === id && b.disabled) confirme = null;
   const pas = confirme?.id === id ? confirme.pas : 0;
   const libelle = envois[id] ? "Envoyé à Mixxx" : pas ? CONFIRMATIONS[id][pas - 1] : texte;
-  if (b.textContent !== libelle) b.textContent = libelle;
+  const sous = pas || envois[id] ? "" : SOUS[action] || "", html = esc(libelle) + (sous ? `<small>${esc(sous)}</small>` : "");
+  if (b.dataset.html !== html) { b.dataset.html = html; b.innerHTML = html; }
   b.classList.toggle("confirme", !!pas);
-  const note = b.nextElementSibling, erreur = notes[id] && Date.now() < notes[id].fin ? notes[id].texte : "";
+  const note = b.nextElementSibling?.classList.contains("note") ? b.nextElementSibling : null, erreur = notes[id] && Date.now() < notes[id].fin ? notes[id].texte : "";
   const dit = erreur || (pas ? AIDES[id] || "" : "");
-  if (note.textContent !== dit) note.textContent = dit;
-  note.classList.toggle("rouge", !!erreur);
+  if (note) ecrire(note, dit, erreur);
+  return {dit, erreur};
 }
 
 function avertissements() {
   const n = D.non_valides.length, e = D.erreurs.length;
   return (D.erreur ? `<p class="rouge">${esc(D.erreur)}</p>` : "")
+    + (erreurQuatre() ? `<p class="rouge">${esc(erreurQuatre())}</p>` : "")
     + (e ? `<p class="rouge">${e > 1 ? `${e} transitions ne tiennent pas` : "1 transition ne tient pas"}</p><ul>${D.erreurs.map((x) => `<li>n° ${x.i} : ${esc(x.texte)}</li>`).join("")}</ul>` : "")
     + (n ? `<p class="acc">${n > 1 ? `${n} transitions non validées` : "1 transition non validée"}</p>` : "");
 }
@@ -284,21 +470,258 @@ function arret() {
   if (D.verrou) bouton("ouvre", "Rouvrir les écoutes de réglage", "ouvre", false);
 }
 
-function marche() {
-  for (const [id, m] of [["courant", D.courant], ["suivant", D.suivant]]) {
-    $(id).textContent = m ? m.titre : D.phase === "fin" ? "Rien, fin du set" : "...";   // reprise : avant le premier battement
-    $(id + "-artiste").textContent = m ? m.artiste + (id === "suivant" && D.preset ? ` · ${D.preset}` : "") : "";
+// Tout ce qui vient, le prochain en tête. Refait seulement s'il a changé : le défilement reste.
+let vuSuite = "";
+function suite() {
+  const s = D.suivant, ici = s ? s.n - 1 : D.courant ? D.courant.n : D.morceaux.length;
+  const ajoutes = new Set((D.demandes || []).filter((d) => d.n).map((d) => d.n));
+  const html = D.morceaux.filter((m) => m.n > ici).map((m) => `<div class="ligne${s && m.n === s.n ? " prochain" : ""}"><span class="num">${m.n}</span><span>${esc(m.titre)}${ajoutes.has(m.n) ? "<em>ajouté</em>" : ""}<i>${esc(m.artiste)}</i></span></div>`).join("");
+  if (html === vuSuite) return;
+  vuSuite = html;
+  $("suite").innerHTML = html || '<div class="ligne">Rien après, fin du set</div>';
+  $("suite").scrollTop = 0;
+}
+
+// Le morceau en cours et la transition prévue. Tout est lu, rien n'est commandé ; sans ces données, la vue se cache.
+const MARGE = 4;                             // mesures montrées avant et après la transition
+const ondes = {};
+let plan = null, cleVue = "", essaiVue = 0, dessinee = "", parti = null;      // parti : {cle, y}, où le sortant en était au départ
+
+const octets = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function onde(id) {
+  if (!ondes[id]) { const j = await api("/api/onde?id=" + id); ondes[id] = {par: j.par_temps, premier: j.premier, a: octets(j.a)}; }
+  return ondes[id];
+}
+
+// Un morceau ajouté pendant la soirée n'a pas de forme d'onde : une bande unie, à la bonne longueur.
+const unie = (m) => ({par: 16, premier: 0, a: new Uint8Array(Math.max(1, Math.round(16 * (m.un + (m.bout ?? m.mesures) * 4)))).fill(120)});
+
+async function chargerVue(cle, n, ida, idb) {
+  cleVue = cle; plan = null; essaiVue = Date.now();
+  try {
+    const [set, oa, ob] = await Promise.all([api("/api/set"), onde(ida).catch(() => null), onde(idb).catch(() => null)]);
+    const tr = set.transitions[n - 1], m = (id) => set.morceaux.find((x) => x.id === id);
+    if (cleVue !== cle || !tr || tr.a !== ida || tr.b !== idb || !tr.effectif) return;
+    for (const id in ondes) if (Number(id) !== ida && Number(id) !== idb) delete ondes[id];
+    const a = m(ida), b = m(idb), f = tr.effectif;
+    plan = {cle, tr, f, a, b, oa: oa || unie(a), ob: ob || unie(b), r: f.sync === false ? a.bpm / b.bpm : 1};
+  } catch (e) { return; }                    // redemandé plus tard : la soirée passe avant la vue
+  dessiner();
+}
+
+// Mêmes règles que la page de réglage : une boucle fait relire la même portion du morceau, puis il reprend après elle.
+const resserre = (l, s) => !!s && s.taille < Math.min(l.taille, .25) - 1e-9 && Math.abs(l.a + l.taille * l.n - s.a) < 1e-3;
+function segments(p, d) {
+  const r = d === "a" ? p.r : 1, s = [], siennes = (p.f.loops || []).filter((l) => l.d === d).sort((x, y) => x.a - y.a);
+  let x = -MARGE, dec = 0;
+  siennes.forEach((l, i) => {
+    const tour = l.taille / r, tours = Math.trunc((l.n - .5) * r) + 1, bout = Math.min(l.a + tours * tour, siennes[i + 1] ? siennes[i + 1].a : Infinity);
+    s.push({x0: x, dec});
+    for (let j = 0; l.a + j * tour < bout - 1e-6; j++) s.push({x0: l.a + j * tour, dec: dec + j * tour});
+    x = bout;
+    dec += Math.max(0, bout - l.a - (resserre(l, siennes[i + 1]) ? 0 : tour));
+  });
+  s.push({x0: x, dec});
+  return s;
+}
+function valeur(p, d, k, x) {
+  const pts = p.f.pistes.find((q) => q.d === d && q.k === k)?.p;
+  if (!pts?.length) return 100;
+  const j = pts.findIndex((q) => q[0] > x);
+  if (j < 0) return pts[pts.length - 1][1];
+  if (!j) return pts[0][1];
+  const [x0, v0] = pts[j - 1], [x1, v1] = pts[j];
+  return v0 + (v1 - v0) * (x - x0) / (x1 - x0);
+}
+// Tranche de l'onde à la mesure y du morceau ; durée du fichier en mesures.
+const tranche = (o, m, y) => Math.floor(o.par * (m.un + (y - 1) * 4) - o.premier);
+const crete = (t, i, j) => { let v = 0; for (let k = Math.max(0, i); k < Math.min(t.length, Math.max(i + 1, j)); k++) if (t[k] > v) v = t[k]; return v / 255; };
+const minutes = (s) => `${Math.floor(Math.max(0, s) / 60)}:${deux(Math.floor(Math.max(0, s)) % 60)}`;
+
+function toile(id) {
+  const cv = $(id).firstElementChild, e = devicePixelRatio || 1, W = $(id).clientWidth, H = $(id).clientHeight, c = cv.getContext("2d");
+  cv.width = Math.round(W * e); cv.height = Math.round(H * e); c.scale(e, e);
+  return [c, W, H];
+}
+const debutDe = (p) => (parti?.cle === p.cle ? parti.y : p.tr.depart);
+
+// Un morceau entier, le passage de la mesure y0 à y1 surligné.
+function dessinerBande(id, o, m, y0, y1, couleur) {
+  const [c, W, H] = toile(id);
+  const n = o.a.length, X = (y) => tranche(o, m, y) / n * W, x0 = X(y0), x1 = X(y1);
+  c.fillStyle = "rgba(245,166,35,.28)"; c.fillRect(x0, 0, Math.max(3, x1 - x0), H);
+  c.fillStyle = couleur;
+  for (let x = 0; x < W; x++) { const h = Math.max(1, crete(o.a, Math.floor(x / W * n), Math.floor((x + 1) / W * n)) * H * .92); c.fillRect(x, (H - h) / 2, 1, h); }
+  c.fillStyle = "#F5A623"; c.fillRect(x0, 0, 2, H);
+}
+const dessinerPiste = (p) => dessinerBande("piste", p.oa, p.a, debutDe(p), debutDe(p) + p.f.duree * p.r, "#4a8ad8");
+
+// Deux lignes : le morceau en cours au-dessus, le suivant dessous. Hauteur : le volume prévu. Couleur pâle : basses coupées.
+function dessinerMelange(p) {
+  const [c, W, H] = toile("melange"), large = p.f.duree + 2 * MARGE, h = H / 2;
+  c.fillStyle = "rgba(245,166,35,.13)"; c.fillRect(MARGE / large * W, 0, p.f.duree / large * W, H);
+  [["a", p.oa, p.a, debutDe(p), p.r, "#4a8ad8", 0], ["b", p.ob, p.b, p.tr.entree, 1, "#1fa87c", h]].forEach(([d, o, m, debut, r, couleur, haut]) => {
+    const segs = segments(p, d);
+    c.fillStyle = couleur;
+    for (let q = 0; q < W; q++) {
+      const x = q / W * large - MARGE;
+      if (d === "a" ? x >= p.f.duree : x < 0) continue;        // le sortant est arrêté après, l'entrant ne joue pas avant
+      const dec = (segs.findLast((g) => g.x0 <= x) || segs[0]).dec, y = debut + (x - dec) * r;
+      const v = crete(o.a, tranche(o, m, y), tranche(o, m, y + large / W * r)) * valeur(p, d, "volume", x) / 100;
+      c.globalAlpha = valeur(p, d, "basses", x) < 50 ? .45 : 1;
+      if (v > 0) c.fillRect(q, haut + h / 2 - v * h * .46, 1, Math.max(1, v * h * .92));
+    }
+    c.globalAlpha = 1;
+  });
+  c.fillStyle = "#F5A623"; c.fillRect(MARGE / large * W, 0, 2, H);
+}
+
+const placer = (id, x, W) => { const i = $(id).lastElementChild; i.hidden = x === null || x < 0 || x > 1; if (!i.hidden) i.style.transform = `translateX(${(x * (W - 2)).toFixed(1)}px)`; };
+
+// Sauter plus loin dans le morceau en cours : toucher la bande choisit l'endroit, puis on confirme.
+const AVANT_TRANSITION = 8, VIE_SAUT = 20000;           // temps gardés avant la transition (serveur.py et Setcode.js ont la même limite)
+let vise = null, ouSuisJe = null;                       // {cle, temps, fin} ; temps du morceau en cours, null hors attente
+const tempsY = (p, y) => p.a.un + (y - 1) * 4;
+const secTemps = (p, t) => (t - p.oa.premier / p.oa.par) * 60 / p.a.bpm;
+const refuserSaut = (texte) => { vise = null; notes.saute = {texte, fin: Date.now() + 5000}; };
+
+function viserSaut(e) {
+  const p = plan;
+  if (!p || p.cle !== cleVue || enVol.has("saute") || envois.saute) return;
+  delete notes.saute;
+  const r = $("piste").getBoundingClientRect(), part = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  const depart = tempsY(p, p.tr.depart), limite = depart - AVANT_TRANSITION, voulu = (part * p.oa.a.length + p.oa.premier) / p.oa.par;
+  if (D.phase !== "attente") refuserSaut("Pas de saut pendant une transition");
+  else if (D.boucle) refuserSaut("Ce morceau tourne en boucle : touche « Relâcher » d'abord");
+  else if (ouSuisJe === null) refuserSaut("Position du morceau inconnue pour l'instant");
+  else if (voulu >= depart + 2) refuserSaut("Choisis un endroit avant la transition (trait orange)");
+  else if (limite < ouSuisJe + 6) refuserSaut("La transition est trop proche pour sauter");
+  else if (voulu < ouSuisJe + 2) refuserSaut("Choisis un endroit plus loin que le trait blanc");
+  else {
+    // Mesures entières depuis la position actuelle, comme le fera Mixxx : l'heure annoncée est celle d'arrivée.
+    const pas = 4 * Math.max(1, Math.min(Math.round((voulu - ouSuisJe) / 4), Math.floor((limite - ouSuisJe) / 4)));
+    vise = {cle: p.cle, temps: ouSuisJe + pas, fin: Date.now() + VIE_SAUT};
   }
+  dessiner();
+}
+
+function dessinerSaut(p) {
+  if (vise && (!p || vise.cle !== p.cle || D.phase !== "attente" || D.boucle || ouSuisJe === null || Date.now() > vise.fin)) vise = null;
+  if (vise && vise.temps < ouSuisJe + 2) refuserSaut("Le morceau a déjà dépassé cet endroit");
+  const u = $("piste").querySelector("u");
+  $("saut").hidden = u.hidden = !vise;
+  $("suite").hidden = !!vise;
+  if (!vise) return;
+  const total = p.oa.a.length / p.oa.par * 60 / p.a.bpm, W = $("piste").clientWidth, x = (t) => secTemps(p, t) / total * W;
+  u.style.left = `${x(ouSuisJe)}px`;
+  u.style.width = `${Math.max(3, x(vise.temps) - x(ouSuisJe))}px`;
+  const loin = (vise.temps - ouSuisJe) * 60 / p.a.bpm, avant = (tempsY(p, p.tr.depart) - vise.temps) * 60 / p.a.bpm;
+  const html = `<b>Sauter à ${minutes(secTemps(p, vise.temps))} ?</b>${minutes(loin)} plus loin. La transition partira ${minutes(avant)} après.`;
+  if ($("saut-dit").innerHTML !== html) $("saut-dit").innerHTML = html;
+}
+
+function confirmerSaut() {
+  if (!vise) return;
+  const {temps, cle} = vise;
+  vise = null;
+  envoyer("saute", {action: "saute", i: D.transition, vers: Math.round(temps * 100) / 100, temps, cle});
+}
+
+function vueTransition(coupe) {
+  ouSuisJe = null;
+  afficherVue(coupe);
+  dessinerSaut($("vue").hidden ? null : plan);
+}
+
+function afficherVue(coupe) {
+  const n = D.transition, ida = D.courant?.id, idb = D.suivant?.id, cle = `${n} ${ida} ${idb}`;
+  if (coupe || !n || !ida || !idb) { $("vue").hidden = true; return; }
+  if (cle !== cleVue || (!plan && Date.now() - essaiVue > 10000)) chargerVue(cle, n, ida, idb);
+  const p = plan;
+  $("vue").hidden = !p;
+  if (!p) return;
+  // Mesures avant le départ ou la fin de la transition, au tempo réel : l'entrant garde parfois longtemps celui du sortant.
+  const s = D.dans === null ? null : Math.max(0, D.restent - (Date.now() - recu) / 60000 * D.bpm) / 4, {duree} = p.f;
+  let x = null;                              // où en est la transition, en mesures ; négatif avant son départ
+  if (s !== null && D.phase === "attente") {
+    x = -s / p.r;
+    if (!D.boucle) parti = {cle: p.cle, y: p.tr.depart, vu: p.tr.depart + x * p.r};
+  } else if (s !== null && D.phase === "transition") {
+    // « Passer au suivant » part avant l'heure prévue : la dernière position vue remplace le départ du plan.
+    if (parti?.cle === p.cle && parti.vu !== undefined && p.tr.depart - parti.vu > 4) parti = {cle: p.cle, y: Math.ceil(parti.vu)};
+    x = Math.min(duree, Math.max(0, duree - s));
+  }
+  if (x !== null && D.phase === "attente" && !D.boucle) ouSuisJe = tempsY(p, p.tr.depart + x * p.r);
+  const taille = `${p.cle} ${$("piste").clientWidth} ${debutDe(p)}`;
+  if (dessinee !== taille) { dessinee = taille; dessinerPiste(p); dessinerMelange(p); }
+  const sec = (y) => (p.a.un + (y - 1) * 4) * 60 / p.a.bpm - p.oa.premier / p.oa.par * 60 / p.a.bpm;
+  const total = p.oa.a.length / p.oa.par * 60 / p.a.bpm;
+  let ici = null;
+  if (x !== null) { const segs = segments(p, "a"), dec = x < 0 ? 0 : (segs.findLast((g) => g.x0 <= x) || segs[0]).dec; ici = sec(debutDe(p) + (x - dec) * p.r); }
+  placer("piste", ici === null ? null : ici / total, $("piste").clientWidth);
+  placer("melange", x === null ? null : (x + MARGE) / (duree + 2 * MARGE), $("melange").clientWidth);
+  $("ecoule").textContent = ici === null ? "" : minutes(ici);
+  $("total").textContent = minutes(total);
+  const d = Math.round(p.f.secondes ?? duree * 240 / p.b.bpm);
+  $("prevue").textContent = `${p.tr.comme}, ${d < 1 ? "1" : d}\u00a0s`;
+}
+
+function marche() {
+  dessinerVague();
+  $("courant").textContent = D.courant ? D.courant.titre : "...";       // reprise : avant le premier battement
+  $("courant-artiste").textContent = D.courant ? D.courant.artiste : "";
+  suite();
   const coupe = D.perdu || muet();
   $("compte").textContent = coupe ? "" : compte();
+  vueTransition(coupe);
   const e = coupe ? "" : etats();
   if ($("etats").innerHTML !== e) $("etats").innerHTML = e;
   const retenu = D.retenu || chargementRate();
-  bouton("retenir", retenu ? "Relâcher" : "Retenir", retenu ? "reprends" : "retiens", D.perdu || (D.phase === "fin" && !retenu));
+  const dits = [bouton("retenir", retenu ? "Relâcher" : "Retenir", retenu ? "reprends" : "retiens", D.perdu || (D.phase === "fin" && !retenu)),
+    bouton("maintenant", "Passer au suivant", "maintenant", coupe || D.phase !== "attente" || !D.pret),
+    bouton("lache", "Mixer à la main", "lache", false),
+    bouton("coupe", "Couper le son", "coupe", false)];
   $("retenir").classList.toggle("on", retenu && !envois.retenir);
-  bouton("maintenant", "Enchaîner maintenant", "maintenant", coupe || D.phase !== "attente" || !D.pret);
-  bouton("lache", "Lâcher la main", "lache", false);
-  bouton("coupe", "Tout couper", "coupe", false);
+  const attente = envois.saute;
+  if (attente && attente.fait()) delete envois.saute;
+  else if (attente && Date.now() > attente.fin) { delete envois.saute; if (!D.erreur) notes.saute = {texte: "Mixxx n'a pas confirmé le saut", fin: Date.now() + 8000}; }
+  const rate = notes.saute && Date.now() < notes.saute.fin ? notes.saute.texte : "";
+  dits.unshift({dit: rate || (enVol.has("saute") || envois.saute ? "Saut en cours..." : ""), erreur: rate});
+  const mot = dits.find((x) => x.erreur) || dits.find((x) => x.dit) || {dit: "", erreur: ""};
+  ecrire($("mot"), mot.dit, mot.erreur);
+}
+
+// L'intensité de toute la soirée : le trait blanc est l'instant présent, le pointillé rouge minuit au rythme actuel.
+let vague = null, vagueDe = "";
+async function chargerVague(cle) {
+  vagueDe = cle;
+  try { vague = (await api("/api/intensite")).morceaux; } catch (e) { vague = null; setTimeout(() => { if (vagueDe === cle) vagueDe = ""; }, 15000); }
+}
+
+function dessinerVague() {
+  const cle = D.morceaux.map((m) => m.id).join();
+  if (D.actif && cle !== vagueDe) chargerVague(cle);
+  const l = vague, n = D.phase === "transition" ? D.transition : D.courant?.n;
+  $("vague").toggleAttribute("hidden", !l || l.length < 2 || !n || n > l.length);
+  $("durees").hidden = $("vague").hasAttribute("hidden");
+  if ($("durees").hidden) return;
+  let t = 0;
+  const debuts = l.map((m) => (t += m.duree) - m.duree), X = (s) => (Math.min(t, Math.max(0, s)) / t * 600).toFixed(1);
+  const lisse = l.map((m, i) => (2 * m.e + l[Math.max(0, i - 1)].e + l[Math.min(l.length - 1, i + 1)].e) / 4);
+  const bas = Math.min(...lisse), haut = Math.max(...lisse), Y = (e) => (55 - 49 * (e - bas) / (haut - bas || 1)).toFixed(1);
+  const pts = `${X(0)},${Y(lisse[0])} ${l.map((m, i) => `${X(debuts[i] + m.duree / 2)},${Y(lisse[i])}`).join(" ")} 600,${Y(lisse.at(-1))}`;
+  const m = l[n - 1], s = D.phase === "transition" || D.dans === null ? 0 : Math.max(0, D.dans - (Date.now() - recu) / 1000);
+  const ici = debuts[n - 1] + Math.max(0, m.duree - s), h = new Date(), nuit = h.getHours() * 3600 + h.getMinutes() * 60 + h.getSeconds();
+  const minuit = ici + (nuit >= 43200 ? 86400 - nuit : -nuit);
+  const trait = (x, reste) => `<line x1="${X(x)}" x2="${X(x)}" y1="0" y2="60" vector-effect="non-scaling-stroke" ${reste}/>`;
+  $("vague").innerHTML = `<defs><clipPath id="passe"><rect width="${X(ici)}" height="60"/></clipPath></defs>
+    <polygon points="0,60 ${pts} 600,60" fill="#5cc98a" opacity=".18"/><polygon points="0,60 ${pts} 600,60" fill="#5cc98a" opacity=".35" clip-path="url(#passe)"/>
+    <polyline points="${pts}" fill="none" stroke="#5cc98a" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    ${minuit >= 0 && minuit <= t ? trait(minuit, 'stroke="#e5534b" stroke-width="2" stroke-dasharray="4 3"') : ""}${trait(ici, 'stroke="#fff" stroke-width="3"')}`;
+  // Morceau retenu, ou départ inconnu : la fin recule sans qu'on sache de combien, seul le total s'affiche.
+  const hm = (x) => { const k = Math.round(x / 60); return k < 60 ? `${k} min` : `${Math.floor(k / 60)} h ${String(k % 60).padStart(2, "0")}`; };
+  const connu = D.phase === "transition" || D.dans !== null, fin = new Date(Date.now() + (t - ici) * 1000);
+  $("durees").innerHTML = `<span>Mix : <b>${hm(t)}</b></span>` + (connu ? `<span>Reste <b>${hm(t - ici)}</b></span><span>Fin vers <b>${fin.getHours()}h${String(fin.getMinutes()).padStart(2, "0")}</b></span>` : "");
 }
 
 function dessiner() {
@@ -311,6 +734,7 @@ function dessiner() {
   // Plan perdu ou Mixxx muet : le reste de l'écran se tait, c'est ici qu'une reprise ratée dit pourquoi.
   $("bandeau-erreur").textContent = alerte && !injoignable ? D.erreur || "" : "";
   if (!D) return;
+  dessinerQuatre();
   const nouvelle = `${D.actif} ${D.perdu} ${muet()} ${!!D.verrou}`;
   if (nouvelle !== vue) {                     // l'écran change sous le doigt : les confirmations tombent
     vue = nouvelle;
@@ -321,12 +745,528 @@ function dessiner() {
   $("arret").hidden = D.actif;
   $("marche").hidden = !D.actif;
   document.body.classList.toggle("perime", injoignable || muet());
-  $("entete").textContent = D.actif && D.courant ? `Morceau ${D.courant.n} sur ${D.morceaux.length}` : "Soirée";
+  $("entete").textContent = D.actif && D.courant ? `${D.courant.n} / ${D.morceaux.length}` : "Soirée";
   if (D.actif) marche(); else arret();
+  demandes();
   if (alerte && !injoignable) bouton("reprise-bandeau", "Reprendre le set", "reprise", false);
 }
 
+// Les demandes. La liste n'est refaite que si elle a changé : dessiner() passe quatre fois par seconde.
+let vuCartes = "", occupe = false, retrait = null, son = null;
+const ouverts = new Set();                   // cartes dont le calage est déplié : la liste est refaite à chaque geste
+const dire = (texte, rouge) => { $("demande-dit").textContent = texte; $("demande-dit").className = rouge ? "rouge" : "acc"; };
+
+// Où le mettre : les meilleures places d'abord, un toucher et c'est fait.
+const accord = (p) => p.ton ? "tonalité proche" : p.accords[0] ? "tonalité proche du précédent" : p.accords[1] ? "tonalité proche du suivant" : "tonalité éloignée";
+
+function placesDe(geste, id, places) {
+  const b = (apres, haut, bas, classe) => `<button data-d="${geste}" data-id="${esc(id)}" data-apres="${apres}" class="place ${classe}"><b>${haut}</b><small>${bas}</small></button>`;
+  const v = (x) => String(x).replace(".", ",");
+  const ici = D.actif && D.courant ? D.courant.n : 0;
+  return `<div class="places">${places.map((p, i) => b(p.id, `Après ${p.n}. ${esc(p.titre)}`,
+      `${v(p.bpm)} BPM${p.suivant ? `, puis ${esc(p.suivant.titre)}, ${v(p.suivant.bpm)} BPM` : ", en dernier"}<br>écart de tempo ${v(p.ecart)} % · ${accord(p)}`, i ? "" : "on")).join("")}
+    ${ici ? b("courant", "Juste après celui-ci", esc(D.courant.titre), "") : ""}
+    <select data-d="${geste}" data-id="${esc(id)}" aria-label="Autre place"><option value="">Autre place...</option>${
+      D.morceaux.filter((m) => m.n >= ici).map((m) => `<option value="${m.id}">Après ${m.n}. ${esc(m.titre)}</option>`).join("")}</select></div>`;
+}
+
+function carte(d) {
+  const b = (geste, texte, classe = "") => `<button data-d="${geste}" data-id="${esc(d.id)}" class="${classe}">${texte}</button>`;
+  const nom = d.titre ? `<b>${esc(d.titre)}</b><p>${esc(d.artiste)}</p>` : `<b>${esc(d.id)}</b>`;
+  const rate = d.erreur ? `<p class="rouge">${esc(d.erreur)}</p>` : "";
+  if (d.occupe) return `<div class="carte">${nom}<p class="acc">${d.neuf ? "Préparation, une vingtaine de secondes au plus..." : "Nouvelle grille en cours..."}</p></div>`;
+  if (!d.titre || d.neuf) return `<div class="carte">${nom}${rate}<div class="rang">${b("oublie", "Jeter")}</div></div>`;
+  const infos = `<p>${String(d.bpm).replace(".", ",")} BPM · ${esc(d.ton)}${d.flou ? ' · <span class="acc">calage à vérifier</span>' : ""}</p>${rate}`;
+  if (d.n) return `<div class="carte">${nom}${infos}<p>Dans le set, n° ${d.n}</p>${quatre() || surLaPage() ? `<div class="rang">${b("casque", "Caler au casque", "casque")}</div>` : ""}<div class="rang">${b("retire", retrait === d.id ? "Toucher encore" : "Retirer du set")}</div></div>`;
+  if (d.attente) return `<div class="carte">${nom}${infos}<p class="acc">Il passera après « ${esc(d.attente)} ».</p><div class="rang">${b("annule", "Annuler l'ajout")}</div></div>`;
+  return `<div class="carte">${nom}${infos}${placesDe("insere", d.id, d.places)}
+    <details data-id="${esc(d.id)}"${ouverts.has(d.id) ? " open" : ""}><summary>Vérifier ou corriger le calage</summary>
+    <div class="rang">${b("ecoute", "Écouter 15 s avec des bips")}</div>
+    ${d.mixxx ? "" : `<div class="rang">${b("moitie", "Bips trop rapides")}${b("double", "Bips trop lents")}</div>`}
+    <div class="rang">${b("un", `Bip aigu décalé${d.un ? ` (+${d.un})` : ""}`)}</div></details>
+    <div class="rang">${b("oublie", "Jeter")}</div></div>`;
+}
+
+function demandes() {
+  $("ouvre-demande").hidden = !D.demandes;
+  if (!D.demandes) { $("demande").hidden = true; return; }
+  if ($("demande").hidden) return;
+  const cartes = D.demandes.map(carte).join("");
+  if (cartes !== vuCartes) { vuCartes = cartes; $("cartes").innerHTML = cartes; }
+  for (const b of $("demande").querySelectorAll("#cartes button,#cartes select,#resultats button:not([data-non]),#resultats select")) b.disabled = occupe;
+}
+
+async function demander(corps, attente, fait) {
+  if (occupe) return false;
+  occupe = true;
+  tour++;
+  dire(attente);
+  demandes();
+  let bon = true;
+  try { adopter(await api("/api/demande", corps)); dire(typeof fait === "function" ? fait() : fait); }
+  catch (e) { bon = false; dire(e.message, true); }
+  tour++;
+  occupe = false;
+  dessiner();
+  return bon;
+}
+
+let lienPose = 0;
+async function charger() {
+  clearTimeout(lienPose);
+  const url = $("lien").value.trim();
+  if (url && await demander({action: "charge", url}, "Envoi...", "Téléchargement lancé")) $("lien").value = "";
+}
+let trouves = [], deplie = null, cherche = 0;
+function montrerTrouves() {
+  $("resultats").innerHTML = trouves.map((m) => {
+    const non = m.n ? `déjà là, n° ${m.n}` : m.long ? "plus de 15 minutes" : "";
+    const infos = [esc(m.artiste), m.bpm ? `${String(m.bpm).replace(".", ",")} BPM` : "", esc(m.ton || ""), m.ou].filter(Boolean).join(" · ");
+    return `<div class="trouve"><button data-d="deplie" data-id="${esc(m.id)}"${non ? " disabled data-non" : ""}><b>${esc(m.titre)}</b><small>${infos}${non ? ` · <span class="acc">${non}</span>` : ""}</small></button>
+      ${deplie === m.id ? placesDe("ajoute", m.id, m.places) : ""}</div>`;
+  }).join("");
+}
+function videTrouves() { cherche++; trouves = []; deplie = null; $("lien").value = ""; montrerTrouves(); }
+
+async function chercherTexte() {
+  const q = $("lien").value.trim(), tour = ++cherche;      // une réponse en retard sur la frappe est jetée
+  deplie = null;
+  if (q.length < 2) { trouves = []; dire(""); return montrerTrouves(); }
+  try {
+    const r = await api(`/api/cherche?q=${encodeURIComponent(q)}`);
+    if (tour !== cherche) return;
+    trouves = r.morceaux;
+    dire(trouves.length ? "" : r.pret ? "Rien trouvé dans Mixxx ni sur le PC" : "La recherche se prépare, réessaie dans quelques secondes");
+  } catch (e) { if (tour !== cherche) return; trouves = []; dire(e.message, true); }
+  montrerTrouves();
+}
+// « input » et non « paste » : la suggestion de collage du clavier d'un téléphone ne déclenche que lui.
+const LIEN = /youtu\.?be|https?:/;
+$("lien").addEventListener("input", () => {
+  clearTimeout(lienPose);
+  const v = $("lien").value;
+  if (!LIEN.test(v)) lienPose = setTimeout(chercherTexte, 200);
+  else { cherche++; trouves = []; montrerTrouves(); if (/youtu\.?be.*[\w-]{11}/.test(v)) lienPose = setTimeout(charger, 400); }
+});
+$("lien").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  clearTimeout(lienPose);
+  if (LIEN.test($("lien").value)) charger(); else { chercherTexte(); $("lien").blur(); }
+});
+const ouPasse = (id) => () => { const d = D.demandes.find((d) => d.id === id) || {}; return d.n ? `Ajouté au set, n° ${d.n}` : d.attente ? `C'est noté, il passera après « ${d.attente} »` : "C'est noté, il s'ajoute dès qu'il est prêt"; };
+async function ajouterTrouve(id, apres) {
+  $("lien").blur();
+  if (await demander({action: "charge", id, ...(apres === undefined ? {} : {apres})}, "Envoi...", apres === undefined ? "Il se prépare, choisis ensuite sa place" : ouPasse(id))) videTrouves();
+}
+const place = (v) => v === "courant" ? v : Number(v);
+$("demande").addEventListener("change", (e) => {
+  const {d: geste, id} = e.target.dataset, v = e.target.value;
+  if (!geste || !v) return;
+  if (geste === "ajoute") ajouterTrouve(id, place(v));
+  else demander({action: "insere", id, apres: place(v)}, "Ajout...", ouPasse(id));
+});
+$("ouvre-demande").addEventListener("click", () => { $("demande").hidden = false; dire(""); demandes(); });
+$("cartes").addEventListener("toggle", (e) => { if (e.target.isConnected) ouverts[e.target.open ? "add" : "delete"](e.target.dataset.id); }, true);
+$("demande").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-d]");
+  if (!b) return;
+  const {d: geste, id} = b.dataset;
+  if (geste !== "ecoute" && son) { son.pause(); son = null; }
+  if (geste !== "retire") retrait = null;
+  if (geste === "ferme") { $("demande").hidden = true; vueDepuis = Date.now(); return; }
+  if (geste === "casque") return calerAjoute(D.demandes.find((x) => x.id === id)?.n);
+  if (geste === "ecoute") {
+    if (son && !son.paused) { son.pause(); return; }
+    son = new Audio(`/api/demande/extrait?id=${encodeURIComponent(id)}&t=${Date.now()}`);
+    son.play().then(() => dire("Les bips doivent suivre le rythme, l'aigu sur le premier temps"), (x) => dire(`écoute impossible : ${x.message}`, true));
+    return;
+  }
+  if (geste === "retire" && retrait !== id) {
+    retrait = id;
+    setTimeout(() => { if (retrait === id) { retrait = null; demandes(); } }, ECHEANCE);
+    return demandes();
+  }
+  if (geste === "deplie") {
+    const m = trouves.find((x) => x.id === id);
+    if (!m.places.length) return ajouterTrouve(id);        // BPM inconnu : les places viennent après l'analyse
+    deplie = deplie === id ? null : id;
+    return montrerTrouves();
+  }
+  if (geste === "ajoute") return ajouterTrouve(id, place(b.dataset.apres));
+  if (geste === "insere") return demander({action: "insere", id, apres: place(b.dataset.apres)}, "Ajout...", ouPasse(id));
+  retrait = null;
+  demander({moitie: {action: "tempo", id, facteur: "0.5"}, double: {action: "tempo", id, facteur: "2"}, un: {action: "un", id, pas: 1},
+            oublie: {action: "oublie", id}, annule: {action: "annule", id}, retire: {action: "retire", id}}[geste], "...", geste === "retire" ? "Retiré du set" : "");
+});
+
+// Quatre platines : essai d'une transition au casque. Rien ne paraît si le serveur n'envoie pas « platines ».
+let ens = null;                              // /api/set : la durée des presets, et les morceaux pour l'extrait
+let essai = null;                            // panneau « Au casque » ouvert : {paire, ajoute, demande, tr, a, b, oa, ob, ecoute, garde}
+const brouillons = {};                       // paire -> réglage changé sur ce téléphone, pas encore gardé
+let attendu = null, ordreEnCours = false, rate = null;      // ordre à voir confirmé ; refus à montrer {texte, fin}
+let salleVue = false;                        // le bouton d'arrêt de l'extrait en salle est à l'écran
+// Extrait d'un autre morceau, glissé sur la platine 3 ; le choix reste quand on ferme le panneau.
+const passage = {id: 0, mesure: 1, mesures: 8, volume: 70, coupe: true, m: null, o: null, arme: null, demande: 0};
+const simple = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+const quatre = () => D?.platines?.n === 4;
+const occupees = () => D.platines.etat !== "repos";          // les platines 3 et 4 font quelque chose
+const enSalle = () => D.platines.genre === "salle" && occupees();
+const nbTr = () => D.morceaux.length - 1;
+// La première transition encore à venir ; sans set, toutes.
+const premiere = () => (!D.actif || !D.transition ? 1 : D.phase === "transition" ? D.transition + 1 : D.phase === "fin" ? nbTr() + 1 : D.transition);
+// Une transition se reconnaît à ses deux morceaux : son numéro bouge quand le set change.
+const paireDe = (i) => `${D.morceaux[i - 1]?.id} ${D.morceaux[i]?.id}`;
+const numero = (paire) => { for (let i = 1; i <= nbTr(); i++) if (paireDe(i) === paire) return i; return 0; };
+const prochaine = () => Math.max(1, Math.min(nbTr(), D.actif ? premiere() : D.morceaux.findIndex((m) => m.n === depart) + 1));
+// Avec un serveur qui sait la calculer, la transition se règle sur la page « / », la même qu'hors soirée ; ses brouillons sont « a-b ».
+const surLaPage = () => !!D.reglage;
+const brouillonAVenir = () => (surLaPage() ? Object.keys(JSON.parse(localStorage.getItem("setcode.brouillons") || "{}")).map((p) => p.replace("-", " ")) : Object.keys(brouillons))
+  .find((p) => numero(p) >= premiere());
+const refus = () => (rate && Date.now() < rate.fin ? rate.texte : "");
+const erreurQuatre = () => (D.platines ? refus() || D.platines.erreur || "" : "");
+const nb = (v) => String(Math.round(v * 100) / 100).replace(".", ",");
+const mesures = (v) => `${nb(v)} mesure${v >= 2 ? "s" : ""}`;
+function peindre(el, html) { if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } }
+
+async function ordre(corps, fait, urgent) {
+  if (ordreEnCours && !urgent) return false;
+  ordreEnCours = true;
+  tour++;
+  rate = attendu = null;
+  dessiner();
+  let bon = true;
+  try {
+    adopter(await api("/api/platines", corps));
+    // Comme pour la soirée, Mixxx confirme un peu après : les boutons le disent en attendant.
+    if (fait) attendu = {quoi: corps.action, fait, fin: Date.now() + 6000};
+  } catch (e) { bon = false; rate = {texte: e.message, fin: Date.now() + 15000}; }
+  tour++;
+  ordreEnCours = false;
+  dessiner();
+  return bon;
+}
+
+async function ensemble(id) {                // relu quand le morceau demandé vient d'être ajouté
+  if (!ens || (id && !ens.morceaux.some((m) => m.id === id))) ens = await api("/api/set");
+  return ens;
+}
+async function chargerEssai() {
+  const e = essai, paire = e.paire, ids = paire.split(" ").map(Number);
+  e.demande = Date.now();
+  try {
+    const [, tr, oa, ob] = await Promise.all([ensemble(), api("/api/transition?i=" + numero(paire)), ...ids.map((id) => onde(id).catch(() => null))]);
+    const {a, b} = tr.morceaux;
+    if (essai !== e || e.paire !== paire || a.id !== ids[0] || b.id !== ids[1]) return;      // le set a bougé entre-temps
+    Object.assign(e, {tr, a, b, oa: oa || unie(a), ob: ob || unie(b)});
+  } catch (x) { rate = {texte: x.message, fin: Date.now() + 5000}; }      // redemandé plus tard
+  dessiner();
+}
+function viserTransition(i) {
+  essai.paire = paireDe(i);
+  essai.tr = essai.ecoute = essai.garde = null;
+  rate = null;
+  chargerEssai();
+  dessiner();
+}
+function ouvrirEssai(i, ajoute) {
+  if (surLaPage()) {                         // droit sur la transition ; un seul retour ramène ici
+    sessionStorage.setItem("setcode.paire", paireDe(i).replace(" ", "-"));
+    sessionStorage.setItem("setcode.directe", "1");
+    location.href = "/#" + i;
+    return;
+  }
+  essai = {paire: paireDe(i), ajoute};
+  $("casque").hidden = false;
+  vueDepuis = Date.now();
+  viserTransition(i);
+}
+// Un morceau ajouté, en place n : on y entre par la transition n - 1, on en sort par la n.
+function calerAjoute(n) {
+  const id = D.morceaux.find((m) => m.n === n)?.id;
+  if (id) ouvrirEssai(Math.max(1, Math.min(nbTr(), n - 1 >= premiere() ? n - 1 : n)), id);
+}
+
+const auSet = (tr) => ({depart: tr.depart, entree: tr.entree, comme: tr.comme, duree: tr.duree});
+const reglage = () => brouillons[essai.paire] || auSet(essai.tr);
+// Sans durée propre, c'est celle du preset.
+const dureeDe = (r) => r.duree ?? ((r.comme === essai.tr.comme && essai.tr.effectif?.duree) || ens?.presets[r.comme]?.duree || 16);
+function regler(champs) {
+  const garde = auSet(essai.tr), r = {...reglage(), ...champs};
+  if (JSON.stringify(r) === JSON.stringify(garde)) delete brouillons[essai.paire];
+  else brouillons[essai.paire] = r;
+  essai.garde = null;
+  rate = null;
+  dessiner();
+}
+function pas(k, v) {
+  const r = reglage();
+  if (k !== "duree") return regler({[k]: Math.min((k === "depart" ? essai.a : essai.b).mesures, Math.max(1, r[k] + v))});
+  const d = Math.min(essai.a.mesures, Math.max(1, dureeDe(r) + v)), tr = essai.tr;
+  regler({duree: tr.duree === null && r.comme === tr.comme && d === dureeDe(auSet(tr)) ? null : d});   // revenu à la durée du preset
+}
+
+function ecouterEssai() {
+  if (occupees()) return ordre({action: "silence"}, () => !occupees(), true);
+  const [a, b] = essai.paire.split(" ").map(Number);
+  essai.ecoute = JSON.stringify(reglage());
+  ordre({action: "essai", i: numero(essai.paire), a, b, reglage: brouillons[essai.paire]}, () => occupees() && D.platines.genre === "essai");
+}
+async function garder() {
+  const e = essai, paire = e.paire, r = brouillons[paire], [a, b] = paire.split(" ").map(Number);
+  if (!r || !await ordre({action: "garder", i: numero(paire), a, b, reglage: r})) return;
+  if (brouillons[paire] === r) delete brouillons[paire];
+  ens = null;
+  if (essai !== e || e.paire !== paire) return;
+  e.tr = {...e.tr, ...r};                    // en attendant de la relire, sans revoir les anciens chiffres
+  e.garde = true;
+  chargerEssai();
+}
+
+// Où en est l'essai ou l'extrait ; « t » en temps depuis le début de la transition ou de l'extrait, négatif avant.
+function avancement() {
+  const p = D.platines;
+  if (p.etat === "charge") return "chargement...";
+  if (p.etat === "pret") return "ça part";
+  if (p.etat === "ferme") return "arrêt...";
+  if (p.genre !== "essai") return `encore ${mesures(Math.max(1, Math.ceil((p.temps - Math.max(0, p.t)) / 4)))}`;
+  return p.t < 0 ? `transition dans ${mesures(Math.ceil(-p.t / 4))}` : p.t < p.temps ? "transition" : "transition passée";
+}
+
+function dessinerEssai() {
+  const e = essai;
+  let i = numero(e.paire);
+  if (!i) {                                  // le set a changé sous le panneau
+    i = prochaine();
+    e.paire = paireDe(i);
+    e.tr = e.ajoute = null;
+    e.demande = 0;
+    rate = {texte: "Le set a changé : voici la prochaine transition", fin: Date.now() + 8000};
+  }
+  if (!e.tr && Date.now() - (e.demande || 0) > 3000) chargerEssai();
+  const p = D.platines;
+  peindre($("c-salle"), !D.actif ? "<b>Dans la salle : aucun set ne tourne</b>"
+    : `<b>Dans la salle : ${D.courant ? esc(D.courant.titre) : "..."}</b><span>${D.perdu || muet() ? "Mixxx ne répond pas" : compte()}</span>`);
+
+  $("c-voisines").hidden = !!e.ajoute;
+  $("c-onglets").hidden = !e.ajoute;
+  if (e.ajoute) {
+    const n = D.morceaux.find((m) => m.id === e.ajoute)?.n;
+    for (const b of $("c-onglets").children) {
+      const j = b.dataset.v === "entree" ? n - 1 : n, mot = !(j >= 1 && j <= nbTr()) ? "aucune" : j < premiere() ? "passée" : "";
+      peindre(b, (b.dataset.v === "entree" ? "Entrée" : "Sortie") + (mot ? ` : ${mot}` : ""));
+      b.dataset.i = j;
+      b.disabled = !!mot && j !== i;
+      b.classList.toggle("choisi", j === i);
+    }
+  } else {
+    const [avant, rang, apres] = $("c-voisines").children;
+    avant.disabled = i <= Math.max(1, premiere());
+    apres.disabled = i >= nbTr();
+    peindre(rang, D.actif && i === premiere() ? "La prochaine" : `Transition ${i} sur ${nbTr()}`);
+  }
+  peindre($("c-a"), `Sort : ${esc(D.morceaux[i - 1].titre)}`);
+  peindre($("c-b"), `Entre : ${esc(D.morceaux[i].titre)}`);
+
+  const r = e.tr && reglage(), brouillon = !!brouillons[e.paire];
+  for (const ligne of $("casque").querySelectorAll(".reg")) {
+    const k = ligne.dataset.k;
+    peindre(ligne.querySelector("b"), !r ? "..." : k === "duree" ? mesures(dureeDe(r)) : `mesure ${nb(r[k])}`);
+    for (const b of ligne.querySelectorAll("button")) b.disabled = !r;
+  }
+  const choix = $("c-comme");
+  choix.disabled = !r;
+  $("c-onde-a").style.visibility = $("c-onde-b").style.visibility = r ? "" : "hidden";
+  if (r) {
+    const nom = (n) => n;
+    peindre(choix, (r.comme ? "" : '<option value="">Réglage sur mesure</option>') + Object.keys(e.tr.presets).map((n) => `<option value="${esc(n)}">${esc(nom(n))}</option>`).join(""));
+    if (choix.value !== (r.comme || "")) choix.value = r.comme || "";
+    const d = dureeDe(r), ratio = e.tr.effectif?.sync === false ? e.a.bpm / e.b.bpm : 1, cle = `${e.paire} ${r.depart} ${r.entree} ${d} ${$("c-onde-a").clientWidth}`;
+    if ($("c-onde-a").dataset.cle !== cle) {
+      $("c-onde-a").dataset.cle = cle;
+      dessinerBande("c-onde-a", e.oa, e.a, r.depart, r.depart + d * ratio, "#4a8ad8");
+      dessinerBande("c-onde-b", e.ob, e.b, r.entree, r.entree + d, "#1fa87c");
+    }
+  }
+
+  const envoi = !!attendu && attendu.quoi !== "mode", arret = occupees() && p.genre !== "salle";
+  let mot = ["", ""];
+  if (arret && p.genre === "essai" && p.age > 5) mot = ["rouge", "Mixxx ne répond pas"];
+  else if (erreurQuatre()) mot = ["rouge", erreurQuatre()];
+  else if (p.n !== 4) mot = ["rouge", "Mode 2 platines : repasse en 4 platines pour écouter"];
+  else if (enSalle()) mot = ["acc", "Un extrait joue dans la salle : essai impossible"];
+  else if (occupees()) mot = ["casque", p.genre !== "essai" ? "Un extrait joue au casque" : `Au casque${p.i !== i ? ` (transition ${p.i})` : ""} : ${avancement()}`];
+  const reecouter = arret && e.ecoute && r && e.ecoute !== JSON.stringify(r);
+  const second = brouillon ? ["acc", reecouter ? "Pas encore gardé. Arrête et réécoute" : "Pas encore gardé"] : e.garde ? ["", "Gardé dans le set"] : ["", ""];
+  const dits = [mot, second].map(([c, t]) => (t ? `<span class="${c}">${esc(t)}</span>` : "")).join("");
+  peindre($("c-dit"), dits || '<span class="dim">Au casque, le morceau qui sort garde sa vitesse et sa tonalité d\'origine.</span>');
+
+  peindre($("c-ecoute"), envoi ? "Envoyé à Mixxx" : arret ? "Arrêter (casque)" : "Écouter au casque");
+  $("c-ecoute").disabled = envoi || p.etat === "ferme" || (!arret && (ordreEnCours || !r || !quatre() || enSalle()));
+  $("c-annule").disabled = !brouillon;
+  $("c-garde").disabled = !brouillon || ordreEnCours || enSalle();
+}
+
+function regleExtrait(champs) {
+  Object.assign(passage, champs, {arme: null});
+  rate = null;
+  dessiner();
+}
+const choisir = (id) => regleExtrait({id, mesure: 1, m: null, o: null, demande: 0});
+async function chargerPassage() {
+  const id = passage.id;
+  passage.demande = Date.now();
+  try {
+    const [set, o] = await Promise.all([ensemble(id), onde(id).catch(() => null)]);
+    const m = set.morceaux.find((x) => x.id === id);
+    if (passage.id !== id || !m) return;
+    Object.assign(passage, {m, o: o || unie(m)});
+  } catch (x) { rate = {texte: x.message, fin: Date.now() + 5000}; }      // redemandé plus tard
+  dessiner();
+}
+const bouge = (mesure) => regleExtrait({mesure: Math.min(passage.m.mesures, Math.max(1, mesure))});
+
+function lancerExtrait(salle) {
+  const {id, mesure, volume} = passage, basses = !passage.coupe;      // « basses » : le passage les garde
+  passage.arme = null;
+  ordre({action: "extrait", id, mesure, mesures: passage.mesures, volume, basses, salle}, () => occupees() && D.platines.genre === (salle ? "salle" : "casque"));
+}
+
+function dessinerExtrait() {
+  const p = D.platines, x = D.morceaux.find((m) => m.id === passage.id);
+  if (passage.id && !x) Object.assign(passage, {id: 0, m: null, arme: null});     // retiré du set
+  $("x-choix").hidden = !!x;
+  $("x-passage").hidden = !x;
+  const m = x && passage.m;
+  if (!x) {
+    const q = simple($("x-cherche").value).trim();
+    peindre($("x-liste"), D.morceaux.filter((y) => !q || simple(`${y.titre} ${y.artiste}`).includes(q))
+      .map((y) => `<button data-q="x-choisir" data-id="${y.id}">${esc(y.titre)}<small>${esc(y.artiste)}</small></button>`).join("")
+      || '<p class="aucun">Aucun morceau du set ne correspond.</p>');
+  } else {
+    if (!m && Date.now() - passage.demande > 3000) chargerPassage();
+    peindre($("x-titre"), esc(x.titre));
+    peindre($("x-artiste"), esc(x.artiste));
+    peindre($("x-mesure"), m ? `mesure ${passage.mesure}` : "...");
+    peindre($("x-temps"), m ? `À partir de ${minutes((m.un + (passage.mesure - 1) * 4) * 60 / m.bpm)}` : "À partir de");
+    for (const b of $("x-passage").querySelectorAll('[data-q="x-pas"]')) b.disabled = !m;
+    for (const b of $("x-longueur").children) b.classList.toggle("choisi", Number(b.dataset.v) === passage.mesures);
+    peindre($("x-volume"), `${passage.volume} %`);
+    peindre($("x-basses"), passage.coupe ? "Basses coupées : oui" : "Basses coupées : non");
+    $("x-onde").style.visibility = m ? "" : "hidden";
+    const cle = `${passage.id} ${passage.mesure} ${passage.mesures} ${$("x-onde").clientWidth}`;
+    if (m && $("x-onde").dataset.cle !== cle) {
+      $("x-onde").dataset.cle = cle;
+      dessinerBande("x-onde", passage.o, m, passage.mesure, passage.mesure + passage.mesures, "#4a8ad8");
+    }
+  }
+
+  const envoi = !!attendu && attendu.quoi !== "mode", casque = occupees() && p.genre === "casque";
+  const arme = passage.arme && Date.now() < passage.arme.fin;
+  let mot = ["dim", !x ? "Choisis le morceau dont tu veux un passage." : "Écoute au casque avant d'envoyer dans la salle."];
+  if (occupees() && p.genre !== "essai" && p.age > 5) mot = ["rouge", "Mixxx ne répond pas"];
+  else if (erreurQuatre()) mot = ["rouge", erreurQuatre()];
+  else if (p.n !== 4) mot = ["rouge", "Mode 2 platines : repasse en 4 platines"];
+  else if (enSalle()) mot = ["acc", `Dans la SALLE : ${avancement()}`];
+  else if (arme) mot = ["acc", "Tout le monde l'entendra dans la salle."];
+  else if (casque) mot = ["casque", `Au casque : ${avancement()}`];
+  else if (occupees()) mot = ["casque", "Un essai joue au casque : l'extrait le remplacera"];
+  peindre($("x-dit"), `<span class="${mot[0]}">${esc(mot[1])}</span>`);
+
+  const bloque = envoi || ordreEnCours || !m || p.n !== 4 || enSalle();
+  peindre($("x-ecoute"), envoi ? "Envoyé à Mixxx" : casque ? "Arrêter (casque)" : "Écouter au casque");
+  $("x-ecoute").disabled = casque ? envoi : bloque;
+  peindre($("x-envoie"), arme ? "Oui, envoyer dans la SALLE" : "Envoyer dans la salle");
+  $("x-envoie").classList.toggle("confirme", !!arme);
+  $("x-envoie").disabled = bloque || !D.actif;
+}
+
+// L'arrêt de l'extrait en salle : dans la rangée et à la place du titre de chaque panneau.
+function dessinerArret() {
+  const salle = !!D.platines && enSalle();
+  if (salle !== salleVue) { salleVue = salle; vueDepuis = Date.now(); }
+  for (const b of document.querySelectorAll('button[data-q="stop"]')) {
+    const entete = b.parentElement.tagName === "HEADER";
+    b.hidden = !salle;
+    if (entete) b.parentElement.firstElementChild.hidden = salle;
+    if (salle) peindre(b, entete ? "Arrêter l'extrait (salle)"
+      : `Arrêter l'extrait<small>${attendu?.quoi === "silence" ? "arrêt envoyé" : `SALLE : ${avancement()}`}</small>`);
+  }
+}
+
+function dessinerQuatre() {
+  const p = D.platines;
+  $("quatre").hidden = !p;
+  if (!p) { essai = null; $("casque").hidden = $("extrait").hidden = true; dessinerArret(); return; }
+  if (attendu && (attendu.fait() || p.erreur)) attendu = null;
+  else if (attendu && Date.now() > attendu.fin) { attendu = null; rate = {texte: "Mixxx n'a pas confirmé", fin: Date.now() + 8000}; }
+  for (const b of $("quatre").querySelectorAll(".inter button")) {
+    b.classList.toggle("on", Number(b.dataset.v) === p.n);
+    b.disabled = ordreEnCours || attendu?.quoi === "mode" || enSalle();
+  }
+  $("q-casque").hidden = !(quatre() || surLaPage()) || enSalle();       // la page passe elle-même en 4 platines
+  $("q-extrait").hidden = !quatre() || enSalle();
+  $("q-casque").disabled = nbTr() < 1 || (D.actif && premiere() > nbTr());
+  peindre($("q-casque"), occupees() && p.genre === "essai" ? "Au casque<small>essai en cours</small>"
+    : brouillonAVenir() ? `Au casque<small>${surLaPage() ? "pas validé" : "pas gardé"}</small>` : D.verrou || !surLaPage() ? "Caler au casque" : "Caler une transition");
+  peindre($("q-extrait"), occupees() && p.genre === "casque" ? "Extrait<small>au casque</small>" : "Glisser un extrait");
+  dessinerArret();
+  if (essai && nbTr() >= 1) dessinerEssai();
+  if (!$("extrait").hidden) dessinerExtrait();
+}
+
 document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-q]");
+  if (!b || !D?.platines) return;
+  const {q, v} = b.dataset;
+  if (q === "stop") return ordre({action: "silence"}, () => !occupees(), true);     // un seul toucher, à tout moment
+  if (Date.now() - vueDepuis < 700) return;                              // l'écran vient de changer
+  if (q === "mode") { if (Number(v) !== D.platines.n) ordre({action: "mode", n: Number(v)}, () => D.platines.n === Number(v)); }
+  else if (q === "casque") {
+    const garde = brouillonAVenir(), enCours = occupees() && D.platines.genre === "essai" && D.platines.i;
+    ouvrirEssai(enCours || (garde ? numero(garde) : prochaine()), null);
+  } else if (q === "ferme") {                // le brouillon reste, et le bouton « Caler au casque » le dit
+    essai = passage.arme = null;
+    $("casque").hidden = $("extrait").hidden = true;
+    vueDepuis = Date.now();
+    dessiner();
+  } else if (q === "extrait") {
+    $("extrait").hidden = false;
+    vueDepuis = Date.now();
+    regleExtrait({});
+  } else if (q === "x-choisir") choisir(Number(b.dataset.id));
+  else if (q === "x-changer") choisir(0);
+  else if (q === "x-pas") bouge(passage.mesure + Number(v));
+  else if (q === "x-longueur") regleExtrait({mesures: Number(v)});
+  else if (q === "x-volume") regleExtrait({volume: Math.min(100, Math.max(0, passage.volume + Number(v)))});
+  else if (q === "x-basses") regleExtrait({coupe: !passage.coupe});
+  else if (q === "x-casque") {
+    if (occupees() && D.platines.genre === "casque") ordre({action: "silence"}, () => !occupees(), true);
+    else lancerExtrait(false);
+  } else if (q === "x-salle") {              // deux touchers : toute la salle l'entend
+    const a = passage.arme;
+    if (!a || Date.now() > a.fin) { passage.arme = {t: Date.now(), fin: Date.now() + ECHEANCE}; dessiner(); }
+    else if (Date.now() - a.t >= DELAI) lancerExtrait(true);
+  } else if (q === "voisine") viserTransition(numero(essai.paire) + Number(v));
+  else if (q === "onglet") viserTransition(Number(b.dataset.i));
+  else if (q === "pas") pas(b.parentElement.dataset.k, Number(v));
+  else if (q === "annule") { delete brouillons[essai.paire]; essai.garde = null; rate = null; chargerEssai(); dessiner(); }
+  else if (q === "garde") garder();
+  else if (q === "essai") ecouterEssai();
+});
+$("c-comme").addEventListener("change", (e) => {
+  const comme = e.target.value || essai.tr.comme;
+  regler({comme, duree: comme === essai.tr.comme ? essai.tr.duree : null});
+});
+$("x-cherche").addEventListener("input", () => { $("extrait").querySelector(".corps").scrollTop = 0; dessiner(); });
+$("x-onde").addEventListener("click", (e) => {       // l'inverse de « tranche » : de l'endroit touché à la mesure
+  const {o, m} = passage, r = e.currentTarget.getBoundingClientRect();
+  if (m) bouge(Math.floor((((e.clientX - r.left) / r.width * o.a.length + o.premier) / o.par - m.un) / 4) + 1);
+});
+
+document.addEventListener("click", (e) => {
+  // Un bouton redessiné par son propre toucher n'est plus dans la page : il a déjà été traité.
+  if (!e.target.isConnected || e.target.closest("#demande,#ouvre-demande,#quatre,.panneau")) return;
   const b = e.target.closest("button"), maintenant = Date.now();
   if (!b || !D || maintenant - vueDepuis < 700) return;       // l'écran vient de changer : ce toucher visait l'ancien
   if (b.dataset.n) {
@@ -336,8 +1276,10 @@ document.addEventListener("click", (e) => {
   }
   // Un doigt qui tambourine (poche, double toucher) ne confirme jamais : chaque toucher relance le délai.
   const avant = touches[b.id] || 0;
-  touches[b.id] = maintenant;
-  if (maintenant - avant < DELAI) return;
+  // Sauf pour arrêter : qui insiste veut que ça s'arrête, un toucher trop rapide est ignoré sans relancer le délai.
+  const tropTot = maintenant - avant < DELAI;
+  if (!tropTot || !["coupe", "lache"].includes(b.id)) touches[b.id] = maintenant;
+  if (tropTot) return;
   const pas = confirme?.id === b.id ? confirme.pas : 0;
   clearTimeout(echeance);
   if (pas < (CONFIRMATIONS[b.id] || []).length) {
@@ -350,7 +1292,24 @@ document.addEventListener("click", (e) => {
   envoyer(b.id, morceau ? {action, morceau: Number(morceau)} : {action});
 });
 
-document.addEventListener("visibilitychange", () => { if (!document.hidden) sonder(); });
+$("piste").addEventListener("pointerdown", viserSaut);
+$("piste").addEventListener("pointermove", (e) => { if (e.buttons && vise) viserSaut(e); });      // glisser ajuste l'endroit
+$("saut-non").addEventListener("click", () => { vise = null; dessiner(); });
+$("saut-oui").addEventListener("click", confirmerSaut);
+// L'appli Android garde sa page en mémoire même fermée : la page se recharge seule quand le fichier a changé, jamais sous les doigts.
+let version = null;
+async function verifierVersion() {
+  try {
+    const r = await fetch("/soiree", {cache: "no-store", signal: AbortSignal.timeout(8000)}), texte = await r.text();
+    if (!r.ok || !texte.trimEnd().endsWith("</html>")) return;
+    version ??= texte;
+    const occupe = confirme || vise || enVol.size || document.querySelector("#demande:not([hidden]),.panneau:not([hidden])");
+    if (texte !== version && !occupe) location.reload();
+  } catch (e) { /* injoignable : au prochain passage */ }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { sonder(); verifierVersion(); } });
+setInterval(() => { if (!document.hidden) verifierVersion(); }, 60000);
+verifierVersion();
 setInterval(dessiner, 250);
 sonder();
 </script>
